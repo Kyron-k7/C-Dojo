@@ -22,6 +22,22 @@ Open an `index.html` and start.
 
 ---
 
+## What is a kata?
+
+```
+   型  kata  (Japanese: "form")
+
+   In martial arts, a kata is a short sequence of moves you repeat
+   again and again until it becomes automatic.
+   Programmers borrowed the word for small drills you repeat the same way.
+
+      one small drill  ──►  repeat daily  ──►  patterns become instinct
+```
+
+Here, **one kata is one tiny piece of C code plus one question about it.** You read the snippet, pick an answer, and the page tells you why. The goal is not to write big programs. It is to read C so often that pointer tricks, bit operations and common bugs jump out at you.
+
+---
+
 ## The big picture
 
 ```
