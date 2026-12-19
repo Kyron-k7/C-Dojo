@@ -18,7 +18,7 @@ Open an `index.html` and start.
 | Dojo | What it is | When to use it |
 |---|---|---|
 | [`daily-dojo/`](daily-dojo/) | **Daily katas.** Five short code-reading drills a day, with spaced repetition. | Every day, as a warm-up. |
-| [`advanced-dojo/`](advanced-dojo/) | **Topic courses.** Quiz → lesson → problems → timed drills, for 21 C topics. | When you want depth on one topic. |
+| [`advanced-dojo/`](advanced-dojo/) | **Topic courses.** Quiz → lesson → problems → timed drills, for 22 C topics. | When you want depth on one topic. |
 
 ---
 
@@ -50,7 +50,7 @@ Here, **one kata is one tiny piece of C code plus one question about it.** You r
       │      DAILY DOJO     │                  │     ADVANCED DOJO     │
       │  "keep the habit"   │                  │   "go deep on a topic"│
       ├─────────────────────┤                  ├───────────────────────┤
-      │ 5 katas / day       │                  │ 12 Advanced topics    │
+      │ 5 katas / day       │                  │ 13 Advanced topics    │
       │ 40 katas in bank    │                  │  9 Basics topics      │
       │ spaced repetition   │                  │ quiz + lesson + task  │
       │ XP, belts, streak   │                  │ 3 problems per topic  │
@@ -137,7 +137,7 @@ Other things on the page: a **streak** counter, a **5-week heatmap**, an **idiom
 
 ## 2. Advanced Dojo — the deep end
 
-Built on the [learn-c.org](https://www.learn-c.org) topic list. Two tracks, 21 topics.
+Built on the [learn-c.org](https://www.learn-c.org) topic list. Two tracks, 22 topics.
 
 ```
   ADVANCED (the main path - go in order)          BASICS (brush-up, any order)
@@ -154,6 +154,7 @@ Built on the [learn-c.org](https://www.learn-c.org) topic list. Two tracks, 21 t
   10  Pointer arithmetic
   11  Function pointers
   12  Bitmasks
+  13  File I/O
 ```
 
 ### The loop inside every topic
@@ -227,9 +228,9 @@ C-Dojo/
 │   └── index.html            one file: engine + all 40 katas
 └── advanced-dojo/
     ├── index.html            engine + curriculum (the topic list lives here)
-    ├── sections/<topic>.js   quiz, lesson and coding task      (21 files)
-    ├── problems/<topic>.js   LeetCode-style problems + tests   (21 files)
-    └── drills/<topic>.js     concept→pattern map + timed drills (21 files)
+    ├── sections/<topic>.js   quiz, lesson and coding task      (22 files)
+    ├── problems/<topic>.js   LeetCode-style problems + tests   (22 files)
+    └── drills/<topic>.js     concept→pattern map + timed drills (22 files)
 ```
 
 Each topic has the same three files, so the page loads them by name.
