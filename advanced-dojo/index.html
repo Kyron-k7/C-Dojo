@@ -1,0 +1,840 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>C Advanced Dojo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a dojo floor plan. Home is a numbered path of topics (the order is the real learn-c.org order);
+   each topic opens into rooms, Quiz, Lesson (ending in LeetCode drills), Task and Problems, walked in that order. */
+:root {
+  --bg: #f5f3f0;
+  --surface: #ffffff;
+  --ink: #23201d;
+  --muted: #6b645d;
+  --line: #e2ddd6;
+  --accent: #a3461f;
+  --accent-ink: #ffffff;
+  --accent-soft: #f8e8de;
+  --code-bg: #f6f4f1;
+  --code-ink: #2a2622;
+  --kw: #3f48a8;
+  --num: #a3461f;
+  --str: #2d7a4a;
+  --com: #8a827a;
+  --pp: #8a3fa0;
+  --good: #2d7a4a;
+  --good-soft: #e5f4e4;
+  --bad: #b8432e;
+  --bad-soft: #fbebeb;
+  --warn-soft: #f9eeda;
+  --warn-ink: #7a5310;
+  --info-soft: #e7f1fb;
+  --info-ink: #23466e;
+  --eye-soft: #efedff;
+  --eye-ink: #463c96;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #171513; --surface: #201d1b; --ink: #ece6e0; --muted: #a59d95; --line: #35302c;
+  --accent: #f0a274; --accent-ink: #231a14; --accent-soft: #3b271c; --code-bg: #141210; --code-ink: #e6e0da;
+  --kw: #a9adff; --num: #f0a274; --str: #8fd3a5; --com: #857d76; --pp: #d79bea;
+  --good: #8fd3a5; --good-soft: #1f3527; --bad: #f19a88; --bad-soft: #3a2220;
+  --warn-soft: #3a2f1a; --warn-ink: #f0d39a; --info-soft: #1d2d40; --info-ink: #b9d6f5; --eye-soft: #2a2645; --eye-ink: #cfc8ff;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #171513; --surface: #201d1b; --ink: #ece6e0; --muted: #a59d95; --line: #35302c;
+  --accent: #f0a274; --accent-ink: #231a14; --accent-soft: #3b271c; --code-bg: #141210; --code-ink: #e6e0da;
+  --kw: #a9adff; --num: #f0a274; --str: #8fd3a5; --com: #857d76; --pp: #d79bea;
+  --good: #8fd3a5; --good-soft: #1f3527; --bad: #f19a88; --bad-soft: #3a2220;
+  --warn-soft: #3a2f1a; --warn-ink: #f0d39a; --info-soft: #1d2d40; --info-ink: #b9d6f5; --eye-soft: #2a2645; --eye-ink: #cfc8ff;
+  color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; margin: 0; }
+code, pre { font-family: var(--mono); }
+p code, li code, td code, .opt code, .q code, .why code, .note code, .chip code {
+  background: var(--code-bg); border: 1px solid var(--line); border-radius: 5px; padding: 0 .3em; font-size: .88em; white-space: break-spaces; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* top bar */
+header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 24px; }
+.brand { font-weight: 700; font-size: 1.7rem; letter-spacing: -0.01em; background: none; border: 0; padding: 0; text-align: left; font-family: var(--display); }
+.brand small { display: block; font-family: var(--body); font-weight: 400; font-size: .85rem; color: var(--muted); }
+.stats { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 5px 12px; display: flex; flex-direction: column; min-width: 84px; }
+.stat b { font-family: var(--display); font-size: 1.2rem; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.stat span { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+/* home */
+.hero { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; margin-bottom: 28px; }
+.hero > div { flex: 1 1 320px; min-width: 0; }
+.eyebrow { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; }
+.hero h2 { font-size: 1.6rem; margin: 2px 0 6px; }
+.hero p { margin: 0; color: var(--muted); max-width: 60ch; }
+.track { margin-bottom: 30px; }
+.track-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.track-head h2 { font-size: 1.25rem; }
+.track-head span { color: var(--muted); font-size: .9rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.topic { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; text-align: left; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.topic:hover:not(:disabled) { border-color: var(--accent); }
+.topic:disabled { cursor: default; opacity: .55; background: transparent; border-style: dashed; }
+.topic .num { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+.topic h3 { font-size: 1.08rem; }
+.topic.done { border-color: var(--good); }
+.pips { display: flex; gap: 6px; flex-wrap: wrap; }
+.pip { font-size: .7rem; border-radius: 99px; padding: 1px 8px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pip.on { background: var(--good-soft); border-color: transparent; color: var(--good); font-weight: 600; }
+.pip.mid { background: var(--warn-soft); border-color: transparent; color: var(--warn-ink); font-weight: 600; }
+
+/* section */
+.crumbs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.sec-title { font-size: 2rem; margin: 2px 0 4px; }
+.sec-blurb { color: var(--muted); margin: 0 0 18px; max-width: 65ch; }
+.tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 22px; overflow-x: auto; }
+.tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 14px 9px; font-weight: 600; color: var(--muted); white-space: nowrap; display: flex; gap: 8px; align-items: center; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tab .tick { font-size: .72rem; color: var(--good); }
+
+.panel { max-width: 760px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+.qhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.kind { font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 700; color: var(--accent); }
+.dots { display: flex; gap: 5px; }
+.dot { width: 22px; height: 8px; border-radius: 4px; background: var(--line); border: 0; padding: 0; }
+.dot.ok { background: var(--good); } .dot.no { background: var(--bad); }
+.dot.here { outline: 2px solid var(--ink); outline-offset: 2px; }
+.q { font-size: 1.12rem; font-weight: 500; margin: 0 0 12px; }
+.codebox { position: relative; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; margin: 0 0 14px; }
+.codebox pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-size: .88rem; line-height: 1.55; color: var(--code-ink); tab-size: 4; }
+.codebox .cap { font-size: .8rem; color: var(--muted); padding: 0 16px 10px; margin-top: -6px; }
+.codebox .copy { position: absolute; top: 8px; right: 8px; font-size: .72rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; color: var(--muted); }
+.codebox .label { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 10px 16px 0; font-weight: 600; }
+.k { color: var(--kw); font-weight: 600 } .n { color: var(--num) } .s { color: var(--str) } .c { color: var(--com); font-style: italic } .p { color: var(--pp) }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 12px; align-items: flex-start; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-width: 0; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt .key { font-family: var(--mono); font-size: .78rem; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; flex: none; margin-top: 2px; }
+.opt > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.opt.right { background: var(--good-soft); border-color: var(--good); }
+.opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+.why { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--info-soft); color: var(--info-ink); }
+.why b.res { display: block; margin-bottom: 2px; }
+.why.ok b.res { color: var(--good); } .why.no b.res { color: var(--bad); }
+.nav { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px; padding: 9px 18px; font-weight: 600; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn.danger { background: var(--bad); color: var(--surface); }
+.btn:disabled { opacity: .45; cursor: default; }
+.score { font-family: var(--display); font-size: 3rem; font-weight: 700; line-height: 1; }
+.score small { font-size: 1.2rem; color: var(--muted); }
+.misslist { display: grid; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+.misslist li { border-left: 3px solid var(--bad); padding: 4px 0 4px 12px; }
+.misslist li.ok { border-left-color: var(--good); }
+.misslist .mq { font-weight: 500; }
+.misslist .mw { color: var(--muted); font-size: .92rem; }
+
+/* next-round choice on the result screen */
+.again { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.again h3 { font-size: 1.05rem; margin-bottom: 10px; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.choice { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.choice:hover:not(:disabled) { border-color: var(--accent); }
+.choice:disabled { cursor: default; opacity: .55; }
+.choice b { font-family: var(--display); font-size: 1.02rem; }
+.choice span { color: var(--muted); font-size: .88rem; }
+.choice.fresh { background: var(--accent-soft); border-color: transparent; }
+.badge { display: inline-block; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; border-radius: 99px; padding: 1px 8px; background: var(--accent-soft); color: var(--accent); margin-left: 6px; vertical-align: 1px; }
+.genbox { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.genbox p { margin: 0; }
+.pulse { width: 100%; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.pulse i { display: block; height: 100%; width: 8%; background: var(--accent); border-radius: 3px; transition: width .4s; }
+.err { background: var(--bad-soft); color: var(--bad); border-radius: 10px; padding: 10px 14px; }
+
+/* lesson blocks */
+.lesson { display: flex; flex-direction: column; gap: 14px; }
+.lesson h3.lh { font-size: 1.3rem; margin-top: 14px; }
+.lesson p { margin: 0; max-width: 68ch; }
+.lesson ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; max-width: 68ch; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; background: var(--code-bg); }
+tr:last-child td { border-bottom: 0; }
+.note { border-radius: 10px; padding: 12px 16px; }
+.note .nl { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 700; margin-bottom: 2px; }
+.note p { margin: 0; }
+.note.remember { background: var(--good-soft); } .note.remember .nl { color: var(--good); }
+.note.watch { background: var(--warn-soft); } .note.watch .nl { color: var(--warn-ink); }
+.note.embedded { background: var(--info-soft); } .note.embedded .nl { color: var(--info-ink); }
+.note.eye { background: var(--eye-soft); } .note.eye .nl { color: var(--eye-ink); }
+figure.diagram { margin: 0; }
+figure.diagram pre { margin: 0; background: var(--surface); border: 1px dashed var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: .85rem; line-height: 1.4; }
+figcaption, .muted { color: var(--muted); font-size: .85rem; }
+figcaption { margin-top: 6px; }
+.recap { background: var(--bad-soft); border-radius: 12px; padding: 14px 18px; }
+.recap h3 { font-size: 1rem; margin-bottom: 6px; }
+.recap ul { margin: 0; padding-left: 1.2em; }
+
+/* lesson → LeetCode drills */
+.drills { display: grid; gap: 12px; }
+.drill { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.drill.live { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.drill-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.drill h4 { font-family: var(--display); font-size: 1.08rem; margin: 0; }
+.drill .codebox { margin: 0; }
+.clock { font-family: var(--mono); font-size: 2.2rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); line-height: 1.1; }
+
+/* task */
+.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.steps label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.steps input { margin-top: 5px; accent-color: var(--accent); }
+.steps label.done span { color: var(--muted); text-decoration: line-through; }
+.reveal { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.hint { background: var(--warn-soft); color: var(--warn-ink); border-radius: 10px; padding: 10px 14px; }
+
+/* track switch */
+.switch { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 18px; flex-wrap: wrap; }
+.switch button { background: none; border: 0; border-radius: 9px; padding: 7px 16px; font-weight: 600; color: var(--muted); display: flex; gap: 8px; align-items: baseline; }
+.switch button span { font-size: .75rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.switch button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* problems */
+.plist { display: grid; gap: 8px; }
+.prow { display: grid; grid-template-columns: 2em 1fr auto auto; gap: 12px; align-items: center; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.prow:hover { border-color: var(--accent); }
+.prow .num { font-family: var(--mono); color: var(--muted); font-size: .8rem; }
+.prow .pt { font-weight: 600; min-width: 0; }
+.prow .ps { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+.diff { font-size: .72rem; font-weight: 700; border-radius: 99px; padding: 1px 9px; white-space: nowrap; }
+.diff.Easy { background: var(--good-soft); color: var(--good); }
+.diff.Medium { background: var(--warn-soft); color: var(--warn-ink); }
+.diff.Hard { background: var(--bad-soft); color: var(--bad); }
+.ptitle { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.example pre { margin: 4px 0 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; overflow-x: auto; font-size: .86rem; white-space: pre-wrap; }
+.example p { margin: 6px 0 0; }
+@media (max-width: 560px) { .prow { grid-template-columns: 2em 1fr auto; } .prow .ps { grid-column: 2 / -1; } }
+
+footer { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--muted); font-size: .85rem; align-items: center; }
+#resetBox { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 560px) { .sec-title { font-size: 1.6rem } .card { padding: 16px } .stat { min-width: 70px } }
+@media (prefers-reduced-motion: no-preference) { .opt, .topic, .choice { transition: border-color .15s } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <button class="brand" id="home" type="button">C Advanced Dojo<small>Quiz, then the lesson, then you write the code.</small></button>
+    <div class="stats" id="stats"></div>
+  </header>
+  <main id="main"><p class="muted">Loading the sections…</p></main>
+  <footer><span id="sync">Progress is kept in this browser until sync connects.</span><div id="resetBox"></div></footer>
+</div>
+
+<script>
+/* ============================================================
+   Registry. Each topic file in sections/ calls Dojo.section({...});
+   problems/<id>.js calls Dojo.problems(id, [...]).
+   To add a topic: write those files and list it in CURRICULUM below.
+   ============================================================ */
+const Dojo = window.Dojo = {
+  sections: {},
+  section(s) { this.sections[s.id] = s; },
+  probs: {},
+  problems(id, list) { this.probs[id] = list; },
+  // drills/<id>.js: where the topic shows up in LeetCode, plus timed write-from-blank drills
+  drillSets: {},
+  drills(id, d) { this.drillSets[id] = d; },
+  // lesson block renderers, keyed by the block's own field name ({p: ...}, {code: ...})
+  blocks: {},
+  // the rooms inside a topic, in walking order; add a tab here to add a feature
+  tabs: [],
+  // question kinds and their labels
+  kinds: { predict: "Predict the output", read: "Read it", bug: "Bug hunt", concept: "Concept", eye: "Seasoned eye" },
+};
+
+const CURRICULUM = [
+  { track: "advanced", title: "Advanced", note: "The main path. Work through these in order.", topics: [
+    ["pointers", "Pointers"], ["structs", "Structures"], ["byref", "Function arguments by reference"], ["dynalloc", "Dynamic allocation"],
+    ["arrptr", "Arrays and Pointers"], ["recursion", "Recursion"], ["linkedlist", "Linked lists"], ["bintree", "Binary trees"],
+    ["unions", "Unions"], ["ptrarith", "Pointer arithmetic"], ["funcptr", "Function pointers"], ["bitmasks", "Bitmasks"] ] },
+  { track: "basics", title: "Basics", note: "Fundamentals underneath the syntax. Dip in whenever you want to brush up.", topics: [
+    ["vars", "Variables and Types"], ["arrays", "Arrays"], ["multiarr", "Multidimensional Arrays"], ["cond", "Conditions"],
+    ["strings", "Strings"], ["forloops", "For loops"], ["whileloops", "While loops"], ["functions", "Functions"], ["static", "Static"] ] },
+];
+const trackOf = id => CURRICULUM.find(t => t.topics.some(x => x[0] === id));
+const readyIn = t => t.topics.map(x => x[0]).filter(id => Dojo.sections[id]);
+
+const XP = { firstTry: 10, retry: 3, fresh: 5, lesson: 20, task: 50, Easy: 15, Medium: 25, Hard: 40, drill: 10, drillRep: 2, drillPace: 5 };
+const RANKS = [ [0, "Novice"], [150, "Apprentice"], [400, "Practitioner"], [750, "Adept"], [1100, "Expert"], [1500, "Master"] ];
+const PASS = 5;            // quiz score that counts as passed (out of 7)
+
+/* ---------- state ---------- */
+const LS = "c-adv-dojo-progress";
+const DOC = "adv/progress";
+const fresh = () => ({ v: 1, xp: 0, streak: 0, lastDay: null, days: {}, sec: {}, updatedAt: 0 });
+let state = fresh(), ref = null, saveChain = Promise.resolve();
+let view = { id: null, tab: "quiz", qi: 0, confirmReset: false, confirmSol: false, pid: null };
+// which track the home page shows; a per-viewer convenience, so browser storage is enough
+const TRACK_LS = "c-adv-dojo-track";
+let homeTrack = (() => { try { return localStorage.getItem(TRACK_LS) || "advanced"; } catch (e) { return "advanced"; } })();
+
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const addDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const sec = id => { const s = state.sec[id] || (state.sec[id] = { attempts: 0, best: null, run: null, lastRun: null, lessonRead: false, taskDone: false, steps: [], hints: 0, solution: false }); s.probs = s.probs || {}; return s; };
+const prob = (id, pid) => { const s = sec(id); return s.probs[pid] || (s.probs[pid] = { solved: false, hints: 0, sol: false }); };
+const solvedCount = ids => ids.reduce((n, id) => n + (Dojo.probs[id] || []).filter(p => state.sec[id]?.probs?.[p.id]?.solved).length, 0);
+const probTotal = ids => ids.reduce((n, id) => n + (Dojo.probs[id] || []).length, 0);
+const drillRec = (id, did) => { const s = sec(id); s.drills = s.drills || {}; return s.drills[did] || (s.drills[did] = { reps: 0, best: null, last: null }); };
+const drillReps = () => Object.values(state.sec).reduce((n, s) => n + Object.values(s.drills || {}).reduce((m, d) => m + d.reps, 0), 0);
+const fmtTime = secs => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+// a run carries its own questions when Claude wrote them; otherwise it uses the topic's written set
+const qsOf = (S, run) => (run && run.qs) || S.quiz;
+const scoreOf = (S, run) => qsOf(S, run).filter((q, j) => run.answers[j] === q.a).length;
+
+function loadLocal() { try { const s = JSON.parse(localStorage.getItem(LS) || "null"); if (s && s.v === 1) return s; } catch (e) {} return null; }
+function setSync(t) { document.getElementById("sync").textContent = t; }
+function save() {
+  state.updatedAt = Date.now();
+  try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
+  if (ref) {
+    const body = JSON.parse(JSON.stringify(state));
+    saveChain = saveChain.then(() => ref.set(body)).then(() => setSync("Progress synced. Sensei can see your misses.")).catch(() => setSync("Couldn't sync. Progress is kept in this browser."));
+  }
+}
+function gain(n) {
+  state.xp += n;
+  const t = today();
+  if (state.lastDay !== t) { state.streak = state.lastDay === addDays(t, -1) ? state.streak + 1 : 1; state.lastDay = t; }
+  state.days[t] = (state.days[t] || 0) + n;
+}
+const rank = xp => RANKS.filter(r => xp >= r[0]).pop()[1];
+const cleared = id => { const s = state.sec[id]; return !!(s && s.best >= PASS && s.taskDone); };
+
+/* ---------- text helpers ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const trim = s => String(s).replace(/^\s*\n/, "").replace(/\s+$/, "");
+// `code` and **bold** inside prose; everything else is escaped text
+const md = s => String(s).split("`").map((part, i) => i % 2 ? `<code>${esc(part)}</code>` : esc(part).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")).join("");
+// multi-paragraph text: blank lines split paragraphs, lines starting "- " become a list
+const prose = s => String(s).trim().split(/\n\s*\n/).map(par => {
+  const lines = par.split("\n");
+  return lines.every(l => /^\s*[-*] /.test(l)) ? `<ul>${lines.map(l => `<li>${md(l.replace(/^\s*[-*] /, ""))}</li>`).join("")}</ul>` : `<p>${md(lines.join(" "))}</p>`;
+}).join("");
+const KW = new Set("int char unsigned signed void return if else for while do switch case break continue static const volatile struct union typedef sizeof enum long short bool size_t uint8_t uint16_t uint32_t uint64_t int8_t int16_t int32_t int64_t uintptr_t float double NULL default goto extern register inline restrict".split(" "));
+function hl(src) {
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(^[ \t]*#\s*\w+)|\b(0x[0-9A-Fa-f]+[uUlL]*|\d+[uUlL]*)\b|\b([A-Za-z_]\w*)\b/gm;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const t = esc(m[0]);
+    if (m[1]) out += `<span class="c">${t}</span>`;
+    else if (m[2]) out += `<span class="s">${t}</span>`;
+    else if (m[3]) out += `<span class="p">${t}</span>`;
+    else if (m[4]) out += `<span class="n">${t}</span>`;
+    else out += KW.has(m[5]) ? `<span class="k">${t}</span>` : t;
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+let copyBuf = [];
+function codeBox(src, { caption, label, plain } = {}) {
+  const code = trim(src); copyBuf.push(code);
+  return `<div class="codebox">${label ? `<div class="label">${esc(label)}</div>` : ""}<button class="copy" type="button" data-copy="${copyBuf.length - 1}">Copy</button>` +
+    `<pre>${plain ? esc(code) : hl(code)}</pre>${caption ? `<div class="cap">${md(caption)}</div>` : ""}</div>`;
+}
+
+/* ---------- lesson blocks ---------- */
+const NOTE = { remember: "Remember", watch: "Watch out", embedded: "On the STM32", eye: "Seasoned eye" };
+Object.assign(Dojo.blocks, {
+  h: b => `<h3 class="lh">${md(b.h)}</h3>`,
+  p: b => `<p>${md(b.p)}</p>`,
+  code: b => codeBox(b.code, { caption: b.caption }),
+  diagram: b => `<figure class="diagram"><pre>${esc(trim(b.diagram))}</pre>${b.caption ? `<figcaption>${md(b.caption)}</figcaption>` : ""}</figure>`,
+  list: b => `<ul>${b.list.map(x => `<li>${md(x)}</li>`).join("")}</ul>`,
+  table: b => `<div class="tablewrap"><table><thead><tr>${b.table[0].map(c => `<th>${md(c)}</th>`).join("")}</tr></thead><tbody>` +
+    b.table.slice(1).map(r => `<tr>${r.map(c => `<td>${md(c)}</td>`).join("")}</tr>`).join("") + `</tbody></table></div>`,
+  note: b => `<div class="note ${esc(b.kind || "remember")}"><span class="nl">${NOTE[b.kind] || "Note"}</span><p>${md(b.note)}</p></div>`,
+});
+const renderBlock = b => { const k = Object.keys(Dojo.blocks).find(k => k in b); return k ? Dojo.blocks[k](b) : ""; };
+
+/* ---------- fresh quizzes, written by Claude on request ---------- */
+// The written set stays the reference; a generated set re-tests the same ideas from new angles,
+// leaning on what the learner missed last time. Nothing here runs without a click.
+const samplePromise = (async () => { try { return window.claude?.use ? await window.claude.use("sample") : null; } catch (e) { return null; } })();
+let gen = null;              // {id, phase: "wait"|"write"|"error", chars, msg} for the topic being generated
+let genCtl = null;
+let genOff = false;          // set when the viewer or their org has turned Claude off for this page
+const GEN_EXPECT = 9000;     // rough size of a 7-question reply, for the progress bar
+
+function lessonDigest(S) {
+  const parts = [];
+  for (const b of S.lesson) {
+    if (b.h) parts.push("## " + b.h);
+    else if (b.p) parts.push(b.p);
+    else if (b.note) parts.push(`[${b.kind || "note"}] ${b.note}`);
+    else if (b.list) parts.push(b.list.map(x => "- " + x).join("\n"));
+    else if (b.table) parts.push(b.table.map(r => r.join(" | ")).join("\n"));
+  }
+  return parts.join("\n").slice(0, 7000);
+}
+function genPrompt(S, s) {
+  const run = s.lastRun, Q = qsOf(S, run);
+  const missed = run ? Q.filter((q, j) => run.answers[j] !== q.a).map(q => `- ${q.q}${q.code ? "\n  code: " + q.code.replace(/\n/g, "\n        ") : ""}\n  why: ${q.why}`) : [];
+  const examples = S.quiz.map(({ kind, q, code, opts, a, why }) => ({ kind, q, code: code || "", opts, a, why }));
+  const seen = [...S.quiz.map(q => q.q), ...(s.seen || [])];
+  return `You write multiple-choice quizzes for one C learner. They are learning embedded C on an STM32F446, already know basic syntax, and want to read code the way a seasoned programmer does: see at a glance what a line does and notice the small things pros notice.
+
+Write a NEW 7-question quiz on this topic: ${S.title}. ${S.blurb}
+
+What the topic's lesson teaches:
+${lessonDigest(S)}
+
+The topic's written quiz, for style, difficulty and format. Do not reuse these questions or their code. Test the same ideas from new angles, with new code:
+${JSON.stringify(examples)}
+
+Questions the learner has already seen (do not repeat them or near-copies):
+${seen.map(q => "- " + q).join("\n")}
+
+${missed.length ? `Last time the learner got these wrong. Re-test the same concepts in 2 or 3 of your questions, from a different angle:\n${missed.join("\n")}` : "Last time the learner answered every question correctly, so make this set a step harder."}
+
+Rules:
+- Exactly 7 questions. Kinds: at least 2 "predict" (what does it print), 1 "bug" (find the bug), 1 "eye" (what a seasoned programmer notices), 1 "read" (what does this code do); the rest "concept".
+- Code is at most 12 lines. For "predict" give a complete program. Assume C11, 64-bit gcc, 4-byte int and 8-byte pointers, and say so in the question when sizes matter. If code has undefined behaviour, the correct option must say "undefined behaviour".
+- Exactly 4 short options with one correct answer. Wrong options are mistakes real learners make. Spread the correct index across 0 to 3.
+- "why" is 1 to 3 sentences: why the answer is right and why the tempting wrong option is wrong.
+- Before you answer, trace every "predict" and "bug" question line by line and make sure the marked answer is correct. A wrong answer key teaches the wrong thing.
+- Plain text only, no HTML. Put inline code in backticks.
+
+Reply with only this JSON, no other text:
+{"questions":[{"kind":"predict","q":"What does this print?","code":"#include <stdio.h>\\nint main(void) { ... }","opts":["...","...","...","..."],"a":2,"why":"..."}]}`;
+}
+function validQs(data) {
+  const list = Array.isArray(data) ? data : data && data.questions;
+  if (!Array.isArray(list) || list.length !== 7) return null;
+  const out = [];
+  for (const q of list) {
+    if (!q || typeof q.q !== "string" || !q.q.trim() || typeof q.why !== "string") return null;
+    if (!Array.isArray(q.opts) || q.opts.length !== 4 || q.opts.some(o => typeof o !== "string" && typeof o !== "number")) return null;
+    const a = Number(q.a);
+    if (!Number.isInteger(a) || a < 0 || a > 3) return null;
+    out.push({ kind: Dojo.kinds[q.kind] ? q.kind : "concept", q: q.q, code: typeof q.code === "string" ? q.code.slice(0, 1500) : "", opts: q.opts.map(String), a, why: q.why });
+  }
+  return out;
+}
+const GEN_ERR = {
+  rate_limited: "Claude is busy or you've hit a usage limit. Try again in a few minutes, or retry the same quiz.",
+  invalid_json: "The new quiz came back garbled. Try again.",
+  bad_shape: "The new quiz didn't have 7 complete questions. Try again.",
+  refused: "Claude wouldn't write this one. Try again, or retry the same quiz.",
+  session_expired: "You've been signed out. Sign in again, then try.",
+};
+async function newQuiz() {
+  const id = view.id, S = Dojo.sections[id], s = sec(id);
+  if (genCtl || !S) return;
+  gen = { id, phase: "wait", chars: 0 };
+  render();
+  const sample = await samplePromise;
+  if (!sample) { genOff = true; gen = { id, phase: "error", msg: "Claude isn't available in this view, so only the written quiz can be retried." }; render(); return; }
+  const ctl = genCtl = new AbortController();
+  try {
+    const data = await sample.json(genPrompt(S, s), {
+      modelTier: "complex", cache: false, signal: ctl.signal,
+      onText: ({ text }) => { if (gen && gen.id === id) { gen.phase = "write"; gen.chars = text.length; paintGen(); } },
+    });
+    const qs = validQs(data);
+    if (!qs) throw { code: "bad_shape" };
+    s.run = { answers: Array(qs.length).fill(null), qs, gen: true };
+    s.seen = [...(s.seen || []), ...qs.map(q => q.q)].slice(-35);
+    s.genCount = (s.genCount || 0) + 1;
+    gen = null;
+    save();
+    if (view.id === id) { view.tab = "quiz"; view.qi = 0; view.reviewing = false; }
+  } catch (e) {
+    const code = e && e.code;
+    if (code === "not_granted" || code === "sampling_disabled" || code === "not_declared" || code === "capability_disabled" || code === "capability_removed") genOff = true;
+    gen = code === "cancelled" ? null : { id, phase: "error", msg: GEN_ERR[code] || (genOff ? "Claude is turned off for this page, so only the written quiz can be retried." : "Couldn't write a new quiz just now. Try again.") };
+  }
+  genCtl = null;
+  render();
+}
+// progress updates touch two nodes instead of re-rendering the page
+function paintGen() {
+  const bar = document.getElementById("genBar"), msg = document.getElementById("genMsg");
+  if (!gen || !bar || !msg) return;
+  const pct = Math.min(95, 8 + Math.round(87 * gen.chars / GEN_EXPECT));
+  bar.style.width = pct + "%";
+  msg.textContent = gen.phase === "write" ? `Writing the questions… ${pct}%` : "Thinking about what to test…";
+}
+function genCard(S) {
+  if (gen.phase === "error") return `<div class="card genbox"><span class="eyebrow">New quiz</span><div class="err">${esc(gen.msg)}</div>
+    <div class="nav" style="width:100%"><button class="btn ghost" type="button" data-act="dismissGen">Back to results</button>${genOff ? "" : `<button class="btn" type="button" data-act="newQuiz">Try again</button>`}</div></div>`;
+  return `<div class="card genbox"><span class="eyebrow">New quiz · ${esc(S.title)}</span>
+    <p>Claude is writing 7 fresh questions on the same ideas, aimed at what you missed last time. This usually takes under a minute.</p>
+    <div class="pulse"><i id="genBar"></i></div><p class="muted" id="genMsg">Thinking about what to test…</p>
+    <button class="btn ghost" type="button" data-act="stopGen">Stop</button></div>`;
+}
+
+/* ---------- lesson → LeetCode: concept map and timed drills ---------- */
+// A drill is a building block of a LeetCode solution, written from a blank file against the clock.
+// Reps and best times are kept so speed shows up as a number that goes down.
+let drillRun = null;         // {id, did, start} while a drill's clock is running
+let drillTick = null;
+const shownSol = new Set();  // drills whose model answer is open in this view
+function drillSection(S) {
+  const D = Dojo.drillSets[S.id];
+  if (!D) return "";
+  const map = `<div class="tablewrap"><table><thead><tr><th>Concept from this lesson</th><th>LeetCode pattern</th><th>Problems</th><th>The move in C</th></tr></thead><tbody>${
+    D.map.map(r => `<tr><td>${md(r.concept)}</td><td><b>${esc(r.pattern)}</b></td><td>${r.problems.map(p => esc(p)).join("<br>")}</td><td>${md(r.move)}</td></tr>`).join("")}</tbody></table></div>`;
+  const cards = D.drills.map((d, k) => {
+    const rec = state.sec[S.id]?.drills?.[d.id] || { reps: 0, best: null };
+    const running = drillRun && drillRun.id === S.id && drillRun.did === d.id;
+    const target = d.minutes * 60;
+    const stats = rec.reps ? `${rec.reps} rep${rec.reps === 1 ? "" : "s"} · best ${fmtTime(rec.best)}${rec.best <= target ? " · on pace" : ""}` : "Not tried yet";
+    return `<div class="drill ${running ? "live" : ""}">
+      <div class="drill-head"><span class="eyebrow">Drill ${k + 1} · target ${d.minutes} min</span><span class="muted">${stats}</span></div>
+      <h4>${md(d.title)}</h4><p>${md(d.prompt)}</p>
+      ${running ? `<div class="clock" id="drillClock">0:00</div>
+        <div class="reveal"><button class="btn" type="button" data-act="drillDone">Done: it compiles and prints OK</button><button class="btn ghost" type="button" data-act="drillCancel">Cancel</button></div>`
+        : `<div class="reveal"><button class="btn${rec.reps ? " ghost" : ""}" type="button" data-act="drillStart" data-drill="${esc(d.id)}">${rec.reps ? "Go again, beat " + fmtTime(rec.best) : "Start the clock"}</button>
+          <button class="linkbtn" type="button" data-act="drillSol" data-drill="${esc(d.id)}">${shownSol.has(d.id) ? "Hide" : "Show"} model answer</button></div>`}
+      ${shownSol.has(d.id) && !running ? codeBox(d.solution, { label: "Model answer" }) + `<div class="note eye"><span class="nl">Seasoned eye</span><p>${md(d.tip)}</p></div>` : ""}
+    </div>`;
+  }).join("");
+  return `<h3 class="lh">Lesson → LeetCode</h3><p>${md(D.intro)}</p>${map}
+    <h3 class="lh">Speed drills</h3>
+    <p>Open a blank <code>.c</code> file, start the clock, and write it from memory. You're done when it compiles with <code>-Wall -Wextra</code> and prints <code>OK</code>. Do each one again on later days: the time dropping is the skill growing.</p>
+    <div class="drills">${cards}</div>`;
+}
+function paintClock() {
+  const el = document.getElementById("drillClock");
+  if (drillRun && el) el.textContent = fmtTime(Math.floor((Date.now() - drillRun.start) / 1000));
+}
+
+/* ---------- tab: quiz ---------- */
+Dojo.tabs.push({
+  id: "quiz", label: "Quiz", done: id => state.sec[id]?.best != null,
+  render(S) {
+    if (gen && gen.id === S.id) { setTimeout(paintGen, 0); return genCard(S); }
+    const s = sec(S.id);
+    let run;
+    if (view.reviewing && s.lastRun) run = s.lastRun;
+    else if (s.run) run = s.run;
+    else if (s.lastRun) return quizResult(S, s.lastRun);
+    else { run = s.run = { answers: Array(S.quiz.length).fill(null) }; view.qi = 0; }
+    const Q = qsOf(S, run), ans = run.answers;
+    const i = Math.min(view.qi, Q.length - 1), q = Q[i], a = ans[i];
+    const dots = Q.map((_, j) => `<button class="dot ${ans[j] == null ? "" : ans[j] === Q[j].a ? "ok" : "no"} ${j === i ? "here" : ""}" type="button" data-qi="${j}" aria-label="Question ${j + 1}"></button>`).join("");
+    const opts = q.opts.map((o, j) => {
+      const cls = a == null ? "" : j === q.a ? "right" : j === a ? "wrong" : "";
+      return `<button class="opt ${cls}" type="button" data-pick="${j}" ${a != null ? "disabled" : ""}><span class="key">${j + 1}</span><span>${md(o)}</span></button>`;
+    }).join("");
+    const answered = ans.filter(x => x != null).length;
+    const last = i === Q.length - 1;
+    return `<div class="card">
+      <div class="qhead"><span class="kind">${Dojo.kinds[q.kind] || "Question"} · ${i + 1} of ${Q.length}${view.reviewing ? " · review" : ""}${run.gen ? `<span class="badge">New set</span>` : ""}</span><div class="dots">${dots}</div></div>
+      <p class="q">${md(q.q)}</p>${q.code ? codeBox(q.code) : ""}
+      <div class="opts">${opts}</div>
+      ${a != null ? `<div class="why ${a === q.a ? "ok" : "no"}"><b class="res">${a === q.a ? "Right." : "Not quite."}</b>${md(q.why)}</div>` : ""}
+      <div class="nav"><button class="btn ghost" type="button" data-qnav="-1" ${i === 0 ? "disabled" : ""}>‹ Back</button>
+        ${view.reviewing ? `<button class="btn" type="button" data-act="endReview">Back to results</button>`
+          : a != null ? (answered === Q.length && last ? `<button class="btn" type="button" data-act="finish">See results</button>` : `<button class="btn" type="button" data-qnav="1" ${last ? "disabled" : ""}>Next ›</button>`)
+          : `<span class="muted">Press 1–4 or tap an answer</span>`}</div>
+    </div>`;
+  },
+});
+function quizResult(S, run) {
+  const s = sec(S.id), Q = qsOf(S, run), n = scoreOf(S, run);
+  const msg = n === Q.length ? "Clean sweep. Read the lesson anyway: it covers the edges these questions only touch." :
+    n >= PASS ? "Passed. The lesson below explains the ones you missed." : "Not passed yet. That's what the lesson is for: read it, then go again.";
+  const missed = Q.length - n;
+  return `<div class="card">
+    <span class="eyebrow">Quiz result · attempt ${s.attempts} · best ${s.best}/${S.quiz.length}${run.gen ? " · new set" : ""}</span>
+    <div class="score" style="margin:8px 0">${n}<small> / ${Q.length}</small></div><p style="margin:0">${msg}</p>
+    <ul class="misslist">${Q.map((q, j) => `<li class="${run.answers[j] === q.a ? "ok" : ""}"><div class="mq">Q${j + 1}. ${md(q.q)}</div>` +
+      (run.answers[j] === q.a ? "" : `<div class="mw">You picked ${md(q.opts[run.answers[j]])}; the answer is ${md(q.opts[q.a])}.</div>`) + `</li>`).join("")}</ul>
+    <div class="nav"><button class="btn ghost" type="button" data-act="review">Look back at answers</button><button class="btn" type="button" data-tab="lesson">Read the lesson ›</button></div>
+    <div class="again"><h3>Go again</h3><div class="choices">
+      <button class="choice" type="button" data-act="retake"><b>Retry the same quiz</b><span>The ${run.gen ? "set you just took" : "written set"}, answers hidden again. Good for checking the lesson stuck.</span></button>
+      <button class="choice fresh" type="button" data-act="newQuiz" ${genOff ? "disabled" : ""}><b>New quiz</b><span>${genOff ? "Needs Claude, which is off for this page."
+        : `Claude writes 7 fresh questions on the same ideas${missed ? `, re-testing the ${missed === 1 ? "one" : missed} you missed from new angles` : ", a step harder"}.`}</span></button>
+      ${run.gen ? `<button class="choice" type="button" data-act="original"><b>Back to the written quiz</b><span>The topic's original 7 questions.</span></button>` : ""}
+    </div>${run.gen || s.genCount ? `<p class="muted" style="margin:10px 0 0">New sets are written by Claude and aren't compiler-checked like the written one. If an answer looks wrong, ask Sensei.</p>` : ""}</div></div>`;
+}
+
+/* ---------- tab: lesson ---------- */
+Dojo.tabs.push({
+  id: "lesson", label: "Lesson", done: id => !!state.sec[id]?.lessonRead,
+  render(S) {
+    const s = sec(S.id), run = s.lastRun, Q = qsOf(S, run);
+    const missed = run ? Q.map((q, j) => ({ q, j })).filter(x => run.answers[x.j] !== x.q.a) : [];
+    const recap = !run ? `<div class="note watch"><span class="nl">Tip</span><p>Take the quiz first. The lesson then answers your own mistakes, which sticks better than reading cold.</p></div>`
+      : missed.length ? `<div class="recap"><h3>You missed ${missed.length === 1 ? "one question" : missed.length + " questions"}. Here's why.</h3><ul>${missed.map(x => `<li><b>Q${x.j + 1}:</b> ${md(x.q.why)}</li>`).join("")}</ul></div>` : "";
+    return `<div class="lesson">${recap}${S.lesson.map(renderBlock).join("")}${drillSection(S)}
+      <div class="nav"><span class="muted">${s.lessonRead ? "Marked as read." : `+${XP.lesson} XP when you mark it read`}</span>
+      ${s.lessonRead ? `<button class="btn" type="button" data-tab="task">On to the task ›</button>` : `<button class="btn" type="button" data-act="read">I've read it · go to the task ›</button>`}</div></div>`;
+  },
+});
+
+/* ---------- tab: task ---------- */
+Dojo.tabs.push({
+  id: "task", label: "Task", done: id => !!state.sec[id]?.taskDone,
+  render(S) {
+    const s = sec(S.id), T = S.task;
+    const steps = T.steps.map((st, j) => `<li><label class="${s.steps[j] ? "done" : ""}"><input type="checkbox" id="step-${S.id}-${j}" data-step="${j}" ${s.steps[j] ? "checked" : ""}><span>${md(st)}</span></label></li>`).join("");
+    const hints = T.hints.slice(0, s.hints).map((h, j) => `<div class="hint"><b>Hint ${j + 1}.</b> ${md(h)}</div>`).join("");
+    const sol = s.solution ? codeBox(T.solution, { label: "Solution" }) + `<div class="note remember"><span class="nl">Why it works</span><p>${md(T.explain)}</p></div>`
+      : view.confirmSol ? `<div class="reveal"><span>Tried it yourself first? Looking too early skips the part that teaches you.</span><button class="btn" type="button" data-act="showSol">Show it</button><button class="btn ghost" type="button" data-act="cancelSol">Keep trying</button></div>`
+      : `<button class="btn ghost" type="button" data-act="askSol">Show the solution</button>`;
+    return `<div class="lesson">
+      <span class="eyebrow">Coding task · on your PC with gcc</span><h3 class="lh" style="margin-top:0">${md(T.title)}</h3><p>${md(T.goal)}</p>
+      <ul class="steps">${steps}</ul>
+      ${codeBox(T.starter, { label: "Starter code" })}
+      <p class="muted">Build it with <code>gcc -std=c11 -Wall -Wextra -pedantic task.c -o task</code>. It should compile with no warnings.</p>
+      ${codeBox(T.expected, { label: "Expected output", plain: true })}
+      ${hints}${s.hints < T.hints.length ? `<div><button class="btn ghost" type="button" data-act="hint">Give me hint ${s.hints + 1} of ${T.hints.length}</button></div>` : ""}
+      ${sol}
+      <div class="nav"><span class="muted">${s.taskDone ? "Task done." : `+${XP.task} XP when your output matches`}</span>
+        ${s.taskDone ? `<span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" type="button" data-act="undoTask">Mark not done</button>${Dojo.probs[S.id] ? `<button class="btn" type="button" data-tab="problems">Try the problems ›</button>` : ""}</span>`
+          : `<button class="btn" type="button" data-act="taskDone">My output matches · done</button>`}</div></div>`;
+  },
+});
+
+/* ---------- tab: problems (LeetCode-style, tests built into the starter) ---------- */
+Dojo.tabs.push({
+  id: "problems", label: "Problems",
+  done: id => { const P = Dojo.probs[id]; return !!P && P.every(p => state.sec[id]?.probs?.[p.id]?.solved); },
+  render(S) {
+    const P = Dojo.probs[S.id];
+    if (!P) return `<div class="card"><p style="margin:0">Problems for this topic aren't written yet.</p></div>`;
+    const p = P.find(x => x.id === view.pid);
+    if (!p) return `<div class="lesson"><p>Each problem comes with test cases already in <code>main()</code>. Write the function, build with gcc, and you're done when it prints <code>Passed N/N tests</code>.</p>
+      <div class="plist">${P.map((x, j) => { const st = state.sec[S.id]?.probs?.[x.id];
+        return `<button class="prow" type="button" data-prob="${esc(x.id)}"><span class="num">${j + 1}</span><span class="pt">${md(x.title)}</span>
+          <span class="diff ${esc(x.difficulty)}">${esc(x.difficulty)}</span><span class="ps">${st?.solved ? "✓ solved" : `+${XP[x.difficulty] || 15} XP`}</span></button>`; }).join("")}</div></div>`;
+    const st = prob(S.id, p.id), j = P.indexOf(p), nextP = P[j + 1];
+    const ex = p.examples.map((e, k) => `<div class="example"><div class="eyebrow">Example ${k + 1}</div><pre><b>Input:</b>  ${esc(e.input)}\n<b>Output:</b> ${esc(e.output)}</pre>${e.explain ? `<p class="muted">${md(e.explain)}</p>` : ""}</div>`).join("");
+    const hints = p.hints.slice(0, st.hints).map((h, k) => `<div class="hint"><b>Hint ${k + 1}.</b> ${md(h)}</div>`).join("");
+    const sol = st.sol ? codeBox(p.solution, { label: "Solution" }) + `<div class="note remember"><span class="nl">Why it works · ${esc(p.complexity)}</span><p>${md(p.explain)}</p></div>`
+      : view.confirmSol ? `<div class="reveal"><span>Stuck for real? Give it one more honest try first.</span><button class="btn" type="button" data-act="pShowSol">Show it</button><button class="btn ghost" type="button" data-act="cancelSol">Keep trying</button></div>`
+      : `<button class="btn ghost" type="button" data-act="askSol">Show the solution</button>`;
+    return `<div class="lesson">
+      <div><button class="linkbtn" type="button" data-prob="">‹ All problems</button></div>
+      <div class="ptitle"><h3 class="lh" style="margin:0">${j + 1}. ${md(p.title)}</h3><span class="diff ${esc(p.difficulty)}">${esc(p.difficulty)}</span></div>
+      ${prose(p.statement)}${ex}
+      <div><div class="eyebrow">Constraints</div><ul>${p.constraints.map(c => `<li>${md(c)}</li>`).join("")}</ul></div>
+      ${codeBox(p.starter, { label: `Starter with ${p.tests} tests` })}
+      <p class="muted">Build: <code>gcc -std=c11 -Wall -Wextra -pedantic problem.c -o problem</code>. Solved when it prints <code>Passed ${p.tests}/${p.tests} tests</code>.</p>
+      ${hints}${st.hints < p.hints.length ? `<div><button class="btn ghost" type="button" data-act="pHint">Give me hint ${st.hints + 1} of ${p.hints.length}</button></div>` : ""}
+      ${sol}
+      <div class="nav"><span class="muted">${st.solved ? "Solved." : `+${XP[p.difficulty] || 15} XP when all tests pass`}</span>
+        <span style="display:flex;gap:10px;flex-wrap:wrap">${st.solved ? `<button class="btn ghost" type="button" data-act="pUnsolve">Mark unsolved</button>` : `<button class="btn" type="button" data-act="pSolved">All tests pass · solved</button>`}
+        ${st.solved && nextP ? `<button class="btn" type="button" data-prob="${esc(nextP.id)}">Next problem ›</button>` : ""}</span></div></div>`;
+  },
+});
+
+/* ---------- actions ---------- */
+const actions = {
+  pick(j) {
+    const S = Dojo.sections[view.id], s = sec(view.id), i = view.qi;
+    if (view.reviewing || !s.run || s.run.answers[i] != null) return;
+    s.run.answers[i] = j;
+    if (j === qsOf(S, s.run)[i].a) gain(s.run.gen ? XP.fresh : s.attempts === 0 ? XP.firstTry : XP.retry);
+    else gain(0);
+    save();
+  },
+  finish() {
+    const S = Dojo.sections[view.id], s = sec(view.id);
+    const n = scoreOf(S, s.run);
+    s.attempts++; s.best = Math.max(s.best ?? 0, n); s.lastRun = s.run; s.run = null;
+    save();
+  },
+  // same questions as the run just finished (the written set, or the generated set)
+  retake() { const s = sec(view.id), L = s.lastRun; s.run = { answers: Array(qsOf(Dojo.sections[view.id], L).length).fill(null), ...(L && L.qs ? { qs: L.qs, gen: true } : {}) }; view.reviewing = false; view.qi = 0; },
+  original() { sec(view.id).run = { answers: Array(Dojo.sections[view.id].quiz.length).fill(null) }; view.reviewing = false; view.qi = 0; },
+  newQuiz() { newQuiz(); },
+  stopGen() { if (genCtl) genCtl.abort(); },
+  dismissGen() { gen = null; },
+  review() { view.reviewing = true; view.qi = 0; },
+  endReview() { view.reviewing = false; },
+  read() { const s = sec(view.id); if (!s.lessonRead) { s.lessonRead = true; gain(XP.lesson); save(); } view.tab = "task"; scrollTop(); },
+  hint() { sec(view.id).hints++; save(); },
+  askSol() { view.confirmSol = true; },
+  cancelSol() { view.confirmSol = false; },
+  showSol() { sec(view.id).solution = true; view.confirmSol = false; save(); },
+  taskDone() { const s = sec(view.id); if (!s.taskDone) { s.taskDone = true; gain(XP.task); save(); } },
+  undoTask() { const s = sec(view.id); if (s.taskDone) { s.taskDone = false; state.xp -= XP.task; save(); } },
+  pHint() { prob(view.id, view.pid).hints++; save(); },
+  pShowSol() { prob(view.id, view.pid).sol = true; view.confirmSol = false; save(); },
+  pSolved() { const st = prob(view.id, view.pid); if (!st.solved) { st.solved = true; gain(XP[curProb().difficulty] || 15); save(); } },
+  pUnsolve() { const st = prob(view.id, view.pid); if (st.solved) { st.solved = false; state.xp -= XP[curProb().difficulty] || 15; save(); } },
+  drillStart(d) {
+    drillRun = { id: view.id, did: d.drill, start: Date.now() };
+    shownSol.delete(d.drill);
+    clearInterval(drillTick); drillTick = setInterval(paintClock, 1000);
+    setTimeout(paintClock, 0);
+  },
+  drillDone() {
+    if (!drillRun) return;
+    const D = Dojo.drillSets[drillRun.id], drill = D && D.drills.find(x => x.id === drillRun.did);
+    const secs = Math.max(1, Math.round((Date.now() - drillRun.start) / 1000));
+    const rec = drillRec(drillRun.id, drillRun.did);
+    const first = rec.reps === 0;
+    rec.reps++; rec.last = secs; rec.best = rec.best == null ? secs : Math.min(rec.best, secs);
+    gain((first ? XP.drill : XP.drillRep) + (drill && secs <= drill.minutes * 60 ? XP.drillPace : 0));
+    clearInterval(drillTick); drillRun = null;
+    save();
+  },
+  drillCancel() { clearInterval(drillTick); drillRun = null; },
+  drillSol(d) { if (shownSol.has(d.drill)) shownSol.delete(d.drill); else shownSol.add(d.drill); },
+  askReset() { view.confirmReset = true; },
+  cancelReset() { view.confirmReset = false; },
+  doReset() { state = fresh(); view = { id: null, tab: "quiz", qi: 0 }; save(); },
+};
+const curProb = () => (Dojo.probs[view.id] || []).find(p => p.id === view.pid) || {};
+const scrollTop = () => { try { window.scrollTo({ top: 0 }); } catch (e) {} };
+function open(id, tab) {
+  view = { id, tab: tab || defaultTab(id), qi: 0, confirmReset: false, confirmSol: false, reviewing: false, pid: null };
+  if (id && trackOf(id)) setTrack(trackOf(id).track);
+  const s = state.sec[id];
+  if (s?.run) view.qi = Math.max(0, s.run.answers.findIndex(x => x == null));
+  try { history.replaceState(null, "", id ? "#" + id : location.pathname); } catch (e) {}
+  render(); scrollTop();
+}
+function setTrack(t) { homeTrack = t; try { localStorage.setItem(TRACK_LS, t); } catch (e) {} }
+function defaultTab(id) { const s = state.sec[id]; if (!s || s.best == null || s.run) return "quiz"; if (!s.lessonRead) return "lesson"; return "task"; }
+
+/* ---------- views ---------- */
+function renderStats() {
+  const all = CURRICULUM.flatMap(readyIn);
+  const shown = state.lastDay === today() || state.lastDay === addDays(today(), -1) ? state.streak : 0;
+  document.getElementById("stats").innerHTML =
+    `<div class="stat"><b>${state.xp}</b><span>XP · ${rank(state.xp)}</span></div>` +
+    `<div class="stat"><b>${all.filter(cleared).length}/${all.length}</b><span>topics cleared</span></div>` +
+    `<div class="stat"><b>${solvedCount(all)}/${probTotal(all)}</b><span>problems</span></div>` +
+    `<div class="stat"><b>${drillReps()}</b><span>drill reps</span></div>` +
+    `<div class="stat"><b>${shown}</b><span>day streak</span></div>`;
+}
+function pipsFor(id) {
+  const s = state.sec[id] || {}, n = Dojo.sections[id]?.quiz.length || 7;
+  const q = s.best == null ? `<span class="pip">Quiz</span>` : `<span class="pip ${s.best >= PASS ? "on" : "mid"}">Quiz ${s.best}/${n}</span>`;
+  const P = Dojo.probs[id] || [], solved = P.filter(p => s.probs?.[p.id]?.solved).length;
+  return q + `<span class="pip ${s.lessonRead ? "on" : ""}">Lesson</span><span class="pip ${s.taskDone ? "on" : ""}">Task</span>` +
+    (P.length ? `<span class="pip ${solved === P.length ? "on" : solved ? "mid" : ""}">Problems ${solved}/${P.length}</span>` : "");
+}
+function renderHome() {
+  const T = CURRICULUM.find(t => t.track === homeTrack) || CURRICULUM[0];
+  const order = readyIn(T);
+  const next = order.find(id => !cleared(id));
+  const nextTitle = next && Dojo.sections[next].title;
+  const s = next && state.sec[next];
+  const hero = next ? `<div class="hero"><div><span class="eyebrow">${s ? "Continue" : order.indexOf(next) === 0 && !state.xp ? "Start here" : "Up next"}</span><h2>${esc(nextTitle)}</h2><p>${md(Dojo.sections[next].blurb)}</p></div>
+      <button class="btn" type="button" data-open="${next}">${s ? "Continue" : "Begin"} ›</button></div>`
+    : order.length ? `<div class="hero"><div><span class="eyebrow">All cleared</span><h2>Every ${esc(T.title)} topic passed and built.</h2><p>Take a new quiz on any topic to keep it sharp, or finish the problems.</p></div></div>` : "";
+  const sw = `<div class="switch" role="tablist" aria-label="Track">${CURRICULUM.map(t => { const r = readyIn(t);
+    return `<button type="button" role="tab" data-track="${t.track}" aria-selected="${t === T}">${esc(t.title)}<span>${r.filter(cleared).length}/${r.length || t.topics.length}</span></button>`; }).join("")}</div>`;
+  const tracks = [T].map(t => {
+    const cards = t.topics.map(([id, title], n0) => {
+      const S = Dojo.sections[id], n = n0 + 1;
+      return `<button class="topic ${cleared(id) ? "done" : ""}" type="button" ${S ? `data-open="${id}"` : "disabled"}>
+        <span class="num">${String(n).padStart(2, "0")}${cleared(id) ? " · cleared" : ""}</span><h3>${esc(title)}</h3>
+        ${S ? `<div class="pips">${pipsFor(id)}</div>` : `<span class="muted">Not written yet</span>`}</button>`;
+    }).join("");
+    const ready = t.topics.filter(x => Dojo.sections[x[0]]).length;
+    return `<section class="track"><div class="track-head"><h2>${esc(t.title)}</h2><span>${ready ? esc(t.note) : "Coming later"}</span></div><div class="grid">${cards}</div></section>`;
+  }).join("");
+  return sw + hero + tracks;
+}
+function renderSection() {
+  const S = Dojo.sections[view.id];
+  const T = trackOf(view.id), all = readyIn(T);
+  const idx = all.indexOf(view.id);
+  const tabs = Dojo.tabs.map(t => `<button class="tab" type="button" role="tab" aria-selected="${view.tab === t.id}" data-tab="${t.id}">${t.label}${t.done(S.id) ? `<span class="tick">✓</span>` : ""}</button>`).join("");
+  const tab = Dojo.tabs.find(t => t.id === view.tab) || Dojo.tabs[0];
+  return `<div class="crumbs"><button class="linkbtn" type="button" data-act="home">‹ All topics</button><span class="muted">${esc(T.title)} · topic ${idx + 1} of ${all.length}</span>
+      ${all[idx + 1] ? `<button class="linkbtn" type="button" data-open="${all[idx + 1]}" style="margin-left:auto">Next topic: ${esc(Dojo.sections[all[idx + 1]].title)} ›</button>` : ""}</div>
+    <h1 class="sec-title">${esc(S.title)}</h1><p class="sec-blurb">${md(S.blurb)}</p>
+    <div class="tabs" role="tablist">${tabs}</div><div class="panel">${tab.render(S)}</div>`;
+}
+function renderReset() {
+  document.getElementById("resetBox").innerHTML = view.confirmReset
+    ? `<span>Erase all XP, quiz scores, lessons and tasks on every device?</span><button class="btn danger" type="button" data-act="doReset">Reset everything</button><button class="btn ghost" type="button" data-act="cancelReset">Cancel</button>`
+    : `<button class="linkbtn" type="button" data-act="askReset" style="color:var(--muted)">Reset progress…</button>`;
+}
+function render() {
+  copyBuf = [];
+  renderStats();
+  document.getElementById("main").innerHTML = view.id && Dojo.sections[view.id] ? renderSection() : renderHome();
+  renderReset();
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button, input"); if (!b) return;
+  const d = b.dataset;
+  if (d.copy != null) {
+    const text = copyBuf[+d.copy];
+    const done = () => { b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); };
+    try { navigator.clipboard.writeText(text).then(done, () => selectPre(b)); } catch (err) { selectPre(b); }
+    return;
+  }
+  if (d.step != null) { const s = sec(view.id); s.steps[+d.step] = b.checked; save(); render(); return; }
+  if (b.id === "home" || d.act === "home") { open(null); return; }
+  if (d.open) { open(d.open); return; }
+  if (d.track) { setTrack(d.track); render(); return; }
+  if (d.prob != null) { view.pid = d.prob || null; view.confirmSol = false; render(); scrollTop(); return; }
+  if (d.tab) { view.tab = d.tab; view.pid = null; view.confirmSol = false; render(); scrollTop(); return; }
+  if (d.pick != null) { actions.pick(+d.pick); render(); return; }
+  if (d.qi != null) { view.qi = +d.qi; render(); return; }
+  if (d.qnav) { quizMove(+d.qnav); return; }
+  if (d.act && actions[d.act]) { actions[d.act](d); render(); }
+});
+function selectPre(b) { const pre = b.parentElement.querySelector("pre"); const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = "Press Ctrl+C"; }
+function curQs() { const S = Dojo.sections[view.id], s = sec(view.id); return qsOf(S, view.reviewing ? s.lastRun : s.run || s.lastRun); }
+function quizMove(d) {
+  const j = view.qi + d;
+  if (j >= 0 && j < curQs().length) { view.qi = j; render(); }
+}
+document.addEventListener("keydown", e => {
+  if (!view.id || view.tab !== "quiz" || (gen && gen.id === view.id) || e.target.closest("input, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const s = sec(view.id);
+  if (/^[1-4]$/.test(e.key) && (s.run || view.reviewing)) { actions.pick(+e.key - 1); render(); }
+  else if (e.key === "ArrowRight") quizMove(1);
+  else if (e.key === "ArrowLeft") quizMove(-1);
+  else if (e.key === "Enter" && s.run && s.run.answers[view.qi] != null) {
+    if (s.run.answers.every(x => x != null) && view.qi === curQs().length - 1) { actions.finish(); render(); } else quizMove(1);
+  }
+});
+
+/* ---------- boot ---------- */
+function loadScript(src) { return new Promise(res => { const el = document.createElement("script"); el.src = src; el.onload = el.onerror = res; document.head.appendChild(el); }); }
+(async () => {
+  state = loadLocal() || fresh();
+  const files = CURRICULUM.flatMap(t => t.topics.flatMap(x => [`sections/${x[0]}.js`, `problems/${x[0]}.js`, `drills/${x[0]}.js`]));
+  await Promise.all(files.map(loadScript));
+  const start = (location.hash || "").slice(1);
+  if (start && Dojo.sections[start]) open(start); else render();
+  try {
+    const db = window.claude?.use ? await window.claude.use("db") : null;
+    if (!db) return;
+    ref = db.doc(DOC);
+    const snap = await ref.get();
+    const remote = snap.exists ? snap.data() : null;
+    if (remote && remote.v === 1 && (remote.updatedAt || 0) >= (state.updatedAt || 0)) {
+      state = JSON.parse(JSON.stringify(remote));
+      try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
+      render(); setSync("Progress synced. Sensei can see your misses.");
+    } else if (state.updatedAt) save();
+    else setSync("Progress syncs after your first answer.");
+  } catch (e) { ref = null; }
+})();
+</script>
+
+</body></html>

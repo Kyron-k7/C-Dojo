@@ -1,0 +1,721 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>C Dojo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a training mat. One kata card in the centre of attention, the belt, streak and deck at the side. */
+:root {
+  --bg: #f3f5f2;
+  --surface: #ffffff;
+  --ink: #1d2629;
+  --muted: #5d6a6e;
+  --line: #dde3df;
+  --accent: #4549b8;
+  --accent-soft: #e9eafb;
+  --code-bg: #f4f6fa;
+  --code-ink: #1f2933;
+  --kw: #4549b8;
+  --num: #a14b1c;
+  --str: #2d7a4a;
+  --com: #7c878b;
+  --pp: #8a3fa0;
+  --good: #2d7a4a;
+  --good-soft: #e5f4e4;
+  --bad: #b8432e;
+  --bad-soft: #fbebeb;
+  --eye-soft: #e7f1fb;
+  --eye-ink: #23466e;
+  --heat0: #e6ebe7;
+  --heat1: #b9dcc2;
+  --heat2: #7cc092;
+  --heat3: #3f9a5f;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #151a1c; --surface: #1d2427; --ink: #e6ecea; --muted: #9aa7a9; --line: #2e383b;
+  --accent: #9ea2ff; --accent-soft: #272b52; --code-bg: #12171a; --code-ink: #dfe6e8;
+  --kw: #a9adff; --num: #f0a274; --str: #8fd3a5; --com: #77858a; --pp: #d79bea;
+  --good: #8fd3a5; --good-soft: #1f3527; --bad: #f19a88; --bad-soft: #3a2220;
+  --eye-soft: #1d2d40; --eye-ink: #b9d6f5;
+  --heat0: #262f32; --heat1: #2c5a3c; --heat2: #3c8556; --heat3: #6cc48b;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #151a1c; --surface: #1d2427; --ink: #e6ecea; --muted: #9aa7a9; --line: #2e383b;
+  --accent: #9ea2ff; --accent-soft: #272b52; --code-bg: #12171a; --code-ink: #dfe6e8;
+  --kw: #a9adff; --num: #f0a274; --str: #8fd3a5; --com: #77858a; --pp: #d79bea;
+  --good: #8fd3a5; --good-soft: #1f3527; --bad: #f19a88; --bad-soft: #3a2220;
+  --eye-soft: #1d2d40; --eye-ink: #b9d6f5;
+  --heat0: #262f32; --heat1: #2c5a3c; --heat2: #3c8556; --heat3: #6cc48b;
+  color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 1.7rem; letter-spacing: -0.01em; margin: 0; }
+.brand small { display: block; font-family: var(--body); font-weight: 400; font-size: .85rem; color: var(--muted); letter-spacing: 0; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; margin-left: auto; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; display: flex; flex-direction: column; min-width: 86px; }
+.stat b { font-family: var(--display); font-size: 1.25rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat span { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.stat.risk { border-color: var(--bad); }
+.stat.risk span { color: var(--bad); }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+.mat { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; min-width: 0; }
+.progress { display: flex; gap: 6px; margin-bottom: 16px; align-items: center; flex-wrap: wrap; }
+.dot { width: 28px; height: 8px; border-radius: 4px; background: var(--heat0); border: 0; padding: 0; cursor: pointer; }
+.dot:disabled { cursor: default; }
+.dot.here { outline: 2px solid var(--ink); outline-offset: 2px; }
+.dot:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn.danger { background: var(--bad); border-color: var(--bad); }
+.linkbtn { font: inherit; font-size: .8rem; background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; }
+.linkbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.dot.ok { background: var(--good); }
+.dot.no { background: var(--bad); }
+.dot.now { background: var(--accent); }
+.progress .label { margin-left: 8px; font-size: .8rem; color: var(--muted); }
+
+.kmeta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.chip { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.chip.review { background: var(--bad-soft); color: var(--bad); }
+.chip.tag { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.ktitle { font-family: var(--display); font-weight: 700; font-size: 1.35rem; margin: 2px 0 12px; text-wrap: balance; }
+.timer { margin-left: auto; font-family: var(--mono); font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+pre.code { background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 0 0 14px; overflow-x: auto; font-family: var(--mono); font-size: .9rem; line-height: 1.6; }
+.code .k { color: var(--kw); font-weight: 600 } .code .n { color: var(--num) } .code .s { color: var(--str) } .code .c { color: var(--com); font-style: italic } .code .p { color: var(--pp) }
+code { font-family: var(--mono); font-size: .9em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+
+.q { font-weight: 600; margin: 0 0 12px; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .opts { grid-template-columns: 1fr; } }
+.opt { text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.opt .key { font-family: var(--mono); font-size: .75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; flex: none; margin-top: 2px; }
+.opt.right { border-color: var(--good); background: var(--good-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.opt:disabled { cursor: default; }
+
+.result { margin-top: 16px; display: grid; gap: 10px; }
+.verdict { font-family: var(--display); font-weight: 700; font-size: 1.15rem; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
+.verdict.ok { color: var(--good) } .verdict.no { color: var(--bad) }
+.verdict small { font-family: var(--body); font-weight: 500; font-size: .85rem; color: var(--muted); }
+.panel { border-radius: 10px; padding: 12px 14px; }
+.panel h4 { margin: 0 0 4px; font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; }
+.panel p { margin: 0; }
+.eye { background: var(--eye-soft); color: var(--eye-ink); }
+.why { background: var(--code-bg); }
+.why h4 { color: var(--muted); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.btn { font: inherit; font-weight: 600; border-radius: 10px; padding: 10px 18px; cursor: pointer; border: 1.5px solid var(--accent); background: var(--accent); color: var(--surface); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.hint { font-size: .8rem; color: var(--muted); }
+
+.done h2 { font-family: var(--display); font-size: 1.6rem; margin: 0 0 6px; text-wrap: balance; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 16px 0; }
+.summary div { background: var(--code-bg); border-radius: 10px; padding: 10px 12px; }
+.summary b { display: block; font-family: var(--display); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.summary span { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+.note { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; color: var(--muted); margin: 0 0 16px; }
+
+aside { display: grid; gap: 16px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.card h3 { margin: 0 0 10px; font-family: var(--display); font-size: 1rem; }
+.belt-now { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.belt-bar { width: 46px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.18); flex: none; position: relative; }
+.belt-bar::after { content: ""; position: absolute; left: 60%; top: -1px; bottom: -1px; width: 6px; background: rgba(0,0,0,.25); }
+.belt-name { font-family: var(--display); font-weight: 700; font-size: 1.15rem; }
+.xpbar { height: 8px; background: var(--heat0); border-radius: 4px; overflow: hidden; }
+.xpbar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.xpline { font-size: .8rem; color: var(--muted); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.ladder { display: flex; gap: 4px; margin-top: 12px; }
+.ladder span { flex: 1; height: 8px; border-radius: 2px; opacity: .3; border: 1px solid rgba(0,0,0,.12); }
+.ladder span.got { opacity: 1; }
+
+.heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.heat i { aspect-ratio: 1; border-radius: 4px; background: var(--heat0); max-width: 100%; }
+.heat i.l1 { background: var(--heat1) } .heat i.l2 { background: var(--heat2) } .heat i.l3 { background: var(--heat3) }
+.heat i.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+.heatlegend { display: flex; justify-content: space-between; font-size: .72rem; color: var(--muted); margin-top: 6px; }
+
+.deck { display: flex; flex-wrap: wrap; gap: 6px; }
+.deck span { font-size: .78rem; padding: 3px 8px; border-radius: 6px; background: var(--good-soft); color: var(--good); }
+.deck span.locked { background: var(--heat0); color: var(--muted); }
+.deckcount { font-size: .8rem; color: var(--muted); margin: -4px 0 10px; }
+.sync { font-size: .75rem; color: var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .result, .done { animation: rise .25s ease-out; }
+  @keyframes rise { from { transform: translateY(6px); opacity: .4 } to { transform: none; opacity: 1 } }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1 class="brand">C Dojo<small>Five katas a day. Read code the way a seasoned programmer does.</small></h1>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div class="grid">
+    <main class="mat" id="mat" aria-live="polite"></main>
+    <aside>
+      <section class="card" id="beltCard"></section>
+      <section class="card"><h3>Last five weeks</h3><div class="heat" id="heat"></div><div class="heatlegend"><span>5 weeks ago</span><span>today</span></div></section>
+      <section class="card"><h3>Idiom deck</h3><div class="deckcount" id="deckCount"></div><div class="deck" id="deck"></div></section>
+      <div class="sync" id="sync">Progress saved in this browser.</div>
+      <div id="resetBox"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+// ---------- Kata bank ----------
+// kind: Predict | Read it | Seasoned eye | Bug hunt. a = index of the right option.
+const KATAS = [
+{id:"ptr-arith",name:"Pointer arithmetic",kind:"Predict",tag:"C2",code:`int a[] = {10, 20, 30};
+int *p = a;
+printf("%d\\n", *(p + 2));`,q:"What prints?",opts:["10","20","30","An address"],a:2,
+why:"p points at a[0]. p + 2 moves two ints along (8 bytes), so *(p + 2) is a[2], which is 30.",
+eye:"*(p + n) is exactly p[n]. When you see pointer + number, read it as 'n elements along', never n bytes."},
+{id:"write-through",name:"Write through a pointer",kind:"Predict",tag:"C2",code:`int x = 5;
+int *p = &x;
+*p += 1;
+printf("%d\\n", x);`,q:"What prints?",opts:["5","6","An address","Compile error"],a:1,
+why:"p holds x's address, so *p += 1 changes x itself. x is now 6.",
+eye:"*p on the left of = means 'write into whatever p points at'. Whoever holds the address can change the variable."},
+{id:"array-size",name:"Element-count idiom",kind:"Seasoned eye",tag:"C2",code:`uint16_t samples[32];
+size_t n = sizeof samples / sizeof samples[0];`,q:"What is n?",opts:["64, the size in bytes","32, the number of elements","2, the size of one element","It depends on the platform"],a:1,
+why:"sizeof samples is 64 bytes and sizeof samples[0] is 2 bytes. 64 / 2 = 32 elements.",
+eye:"sizeof x / sizeof x[0] is the element-count idiom. Pros spot it in a second and often wrap it as ARRAY_SIZE(x)."},
+{id:"param-decay",name:"Array parameter decay",kind:"Bug hunt",tag:"C2",code:`void clear(uint8_t buf[64]) {
+    for (size_t i = 0; i < sizeof buf; i++)
+        buf[i] = 0;
+}`,q:"On a 32-bit STM32, how many bytes does this clear?",opts:["64","4","1","0"],a:1,
+why:"In a parameter list, uint8_t buf[64] really means uint8_t *buf. sizeof buf is the pointer size, 4 bytes on a 32-bit MCU, so only 4 bytes get cleared.",
+eye:"An array parameter is a pointer in disguise. sizeof on a parameter gives the pointer size, which is why C functions take the length as a separate argument."},
+{id:"string-nul",name:"The hidden '\\0'",kind:"Predict",tag:"C11",code:`char s[] = "led";
+printf("%zu\\n", sizeof s);`,q:"What prints?",opts:["3","4","8","2"],a:1,
+why:"The array holds 'l', 'e', 'd' and the terminating '\\0': 4 bytes. strlen(s) would give 3.",
+eye:"Every string literal carries a hidden '\\0'. sizeof counts it, strlen does not. Buffer sizes need +1 for it."},
+{id:"walk-string",name:"Walk to the terminator",kind:"Seasoned eye",tag:"C11",code:`size_t my_len(const char *s) {
+    const char *p = s;
+    while (*p) p++;
+    return p - s;
+}`,q:"What does this function do?",opts:["Counts characters before '\\0', like strlen","Copies the string","Counts bytes including '\\0'","Loops forever"],a:0,
+why:"*p is 0 only at the terminator, so the loop stops there. p - s is the distance in characters.",
+eye:"while (*p) p++; means 'walk to the end of the string'. Subtracting two pointers into the same array gives a count of elements."},
+{id:"null-guard",name:"Null guard with &&",kind:"Predict",tag:"C2",code:`int *p = NULL;
+if (p != NULL && *p == 3)
+    puts("three");
+puts("done");`,q:"What happens?",opts:["It crashes reading *p","Prints three, then done","Prints done only","Compile error"],a:2,
+why:"&& stops at the first false operand. p != NULL is false, so *p is never evaluated.",
+eye:"p && *p is the null-guard pattern. Order matters: the check must come before the dereference."},
+{id:"swap",name:"Pass by pointer",kind:"Read it",tag:"C2",code:`void swap(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+int x = 1, y = 2;
+swap(&x, &y);`,q:"After the call, what are x and y?",opts:["x = 1, y = 2","x = 2, y = 1","x = 2, y = 2","x = 1, y = 1"],a:1,
+why:"swap gets the addresses of x and y and writes through them, so the originals are swapped.",
+eye:"C passes everything by value. When a function must change your variable, you pass &var and it writes through *param."},
+{id:"u8-wrap",name:"Unsigned wrap-around",kind:"Predict",tag:"C1",code:`uint8_t x = 200;
+x += 100;
+printf("%u\\n", x);`,q:"What prints?",opts:["300","44","255","-56"],a:1,
+why:"uint8_t holds 0 to 255. 300 does not fit, so it wraps: 300 - 256 = 44.",
+eye:"Unsigned types wrap modulo 2^N. When a small type meets a big number, a pro checks for overflow first."},
+{id:"unsigned-countdown",name:"Unsigned count-down",kind:"Bug hunt",tag:"C1",code:`uint32_t n = 10;
+for (uint32_t i = n - 1; i >= 0; i--) {
+    buf[i] = 0;
+}`,q:"What is wrong?",opts:["Nothing, it clears buf[9] down to buf[0]","It skips buf[0]","It never ends: i >= 0 is always true for unsigned","It clears buf[10]"],a:2,
+why:"After i reaches 0, i-- wraps to 4294967295 and the loop writes far outside buf.",
+eye:"unsigned >= 0 is always true. 'Unsigned' plus a count-down loop sets off a pro's alarm. -Wextra warns about it."},
+{id:"signed-compare",name:"Signed vs unsigned compare",kind:"Predict",tag:"C1",code:`int x = -1;
+unsigned int y = 1;
+if (x < y) puts("less");
+else       puts("more");`,q:"What prints?",opts:["less","more","Compile error","Nothing"],a:1,
+why:"The comparison converts x to unsigned, and -1 becomes 0xFFFFFFFF, which is larger than 1.",
+eye:"Mixing signed and unsigned in a comparison converts the signed side. Pros keep comparisons in one signedness."},
+{id:"pow2",name:"Power-of-two test",kind:"Seasoned eye",tag:"C4",code:`bool f(uint32_t x) {
+    return x != 0 && (x & (x - 1)) == 0;
+}`,q:"What does f test?",opts:["x is even","x is a power of two","x is odd","x is zero"],a:1,
+why:"8 is 1000 and 7 is 0111, so 8 & 7 = 0. 6 is 110 and 5 is 101, so 6 & 5 = 100, which is not 0.",
+eye:"x & (x - 1) clears the lowest set bit. If nothing is left, only one bit was set. You'll see this in ring-buffer size checks."},
+{id:"field-rmw",name:"Field read-modify-write",kind:"Read it",tag:"C4 · E3",code:`GPIOA->MODER = (GPIOA->MODER & ~(3u << 10)) | (1u << 10);`,q:"What does this line do?",opts:["Sets bit 10 only","Clears bits 10 and 11, then writes 01 into them","Toggles bits 10 and 11","Sets every bit above 10"],a:1,
+why:"MODER uses 2 bits per pin, and pin 5 is bits 10 and 11. Writing 01 makes PA5 a general-purpose output without touching the other pins.",
+eye:"(reg & ~(mask << pos)) | (value << pos) is how you write a multi-bit field: clear it first, then OR in the new value."},
+{id:"nibble",name:"Extract a field",kind:"Predict",tag:"C4",code:`uint8_t b  = 0xA7;
+uint8_t hi = (b >> 4) & 0x0F;`,q:"What is hi?",opts:["0x7","0xA","0xA7","0x70"],a:1,
+why:"Shifting right by 4 moves 0xA down to the low nibble. The mask keeps only those 4 bits.",
+eye:"(x >> n) & mask reads a field: shift it down to bit 0, then mask off everything else."},
+{id:"int-div",name:"Integer division",kind:"Predict",tag:"C1",code:`printf("%d\\n", 7 / 2 * 2);`,q:"What prints?",opts:["7","6","8","3"],a:1,
+why:"7 / 2 is 3 in integer maths (the fraction is dropped), then 3 * 2 = 6.",
+eye:"Integer division truncates at once. When you see / on ints, truncate in your head before the next step."},
+{id:"static-local",name:"static local",kind:"Predict",tag:"C8",code:`int next_id(void) {
+    static int n = 0;
+    return ++n;
+}
+next_id();
+next_id();
+printf("%d\\n", next_id());`,q:"What prints?",opts:["1","3","0","2"],a:1,
+why:"n is initialised once and keeps its value between calls: 1, 2, then 3.",
+eye:"static inside a function means one variable for the whole program run. It remembers between calls."},
+{id:"const-ptr",name:"const pointer vs pointer to const",kind:"Bug hunt",tag:"C2",code:`char a[] = "on", b[] = "off";
+char *const p = a;
+p[0] = 'O';   // line A
+p = b;        // line B`,q:"Which line fails to compile?",opts:["Line A","Line B","Both","Neither"],a:1,
+why:"char *const p is a constant pointer: it can't be pointed elsewhere, but the chars it points at can change.",
+eye:"Read declarations right to left: 'p is a const pointer to char'. Where const sits tells you what is locked."},
+{id:"struct-copy",name:"Struct assignment copies",kind:"Predict",tag:"C5",code:`typedef struct { int x, y; } Point;
+Point a = {1, 2};
+Point b = a;
+b.x = 9;
+printf("%d\\n", a.x);`,q:"What prints?",opts:["9","1","2","Compile error"],a:1,
+why:"b = a copies every field. b is its own copy, so changing b.x leaves a.x at 1.",
+eye:"= on a struct is a full copy. Only pointers share. If two names must see the same data, look for a *."},
+{id:"padding",name:"Struct padding",kind:"Predict",tag:"C5",code:`struct Msg {
+    uint8_t  id;
+    uint32_t value;
+};
+printf("%zu\\n", sizeof(struct Msg));`,q:"On an STM32 with ARM GCC, what prints?",opts:["5","8","4","6"],a:1,
+why:"value must start on a 4-byte boundary, so 3 padding bytes follow id. 1 + 3 + 4 = 8.",
+eye:"The compiler pads so each member is aligned. Pros order members largest-first to waste less RAM."},
+{id:"dangling",name:"Returning a local's address",kind:"Bug hunt",tag:"C8",code:`char *make_name(void) {
+    char buf[16];
+    strcpy(buf, "sensor");
+    return buf;
+}`,q:"What is the problem?",opts:["strcpy overflows buf","buf dies when the function returns, so the pointer dangles","It needs const","Nothing"],a:1,
+why:"buf lives on the stack and is gone after return. The caller gets an address whose contents can be overwritten at any moment.",
+eye:"Returning the address of a local is a classic bug. The fixes are a static buffer, a buffer the caller passes in, or malloc."},
+{id:"arrow",name:"-> is (*p).",kind:"Seasoned eye",tag:"C5",code:`typedef struct { uint32_t ODR; } Port;
+Port *p = &port;
+p->ODR = 1;`,q:"Which line means the same as p->ODR = 1; ?",opts:["*p.ODR = 1;","(*p).ODR = 1;","p.ODR = 1;","&p->ODR = 1;"],a:1,
+why:". binds tighter than *, so *p.ODR would mean *(p.ODR). The parentheses are needed, which is why -> exists.",
+eye:"Seeing -> tells you at once that the left side is a pointer to a struct."},
+{id:"macro-parens",name:"Unparenthesised macro",kind:"Predict",tag:"C6",code:`#define SQ(x) x * x
+int r = SQ(1 + 2);`,q:"What is r?",opts:["9","5","3","7"],a:1,
+why:"The macro pastes text: 1 + 2 * 1 + 2, which is 5.",
+eye:"Macros paste text and don't compute. Wrap every parameter and the whole body in parentheses: ((x) * (x))."},
+{id:"do-while0",name:"do { } while (0)",kind:"Seasoned eye",tag:"C6",code:`#define LED_ON()  do { GPIOA->ODR |= (1u << 5); } while (0)`,q:"Why wrap the body in do { ... } while (0)?",opts:["To run it in a loop","So the macro acts as one statement, safe in if/else with a ;","To make it faster","To stop the optimizer removing it"],a:1,
+why:"With bare braces, if (x) LED_ON(); else ... breaks: the ; ends the if, and the else has nothing to attach to. do/while(0) runs once and swallows the ;.",
+eye:"do { ... } while (0) in a macro is a seasoned programmer's signature. It means 'one statement', not 'a loop'."},
+{id:"include-guard",name:"Include guard",kind:"Read it",tag:"C6",code:`#ifndef LED_H
+#define LED_H
+
+void led_on(void);
+
+#endif`,q:"What do the #ifndef / #define / #endif lines do?",opts:["Define led_on","Stop the header's contents from being included twice","Make led_on private","Compile it only in debug builds"],a:1,
+why:"The first include defines LED_H. Any later include sees it already defined and skips everything up to #endif.",
+eye:"An include guard wraps every header. Pros skim straight past it to the declarations."},
+{id:"fn-ptr",name:"Function-pointer typedef",kind:"Read it",tag:"C9",code:`typedef void (*handler_t)(void);
+void blink(void);
+
+handler_t h = blink;
+h();`,q:"What does h(); do?",opts:["Calls blink","Prints blink's address","Compile error: h is not a function","Copies blink's code"],a:0,
+why:"h holds the address of blink. Calling through a function pointer calls the function it points at.",
+eye:"(*name)(args) inside a typedef is a function-pointer type. Tables of these drive callbacks, state machines and the interrupt vector table."},
+{id:"post-inc",name:"i++ vs ++i",kind:"Predict",tag:"C1",code:`int i = 0;
+int a = i++ + 1;
+printf("%d %d\\n", a, i);`,q:"What prints?",opts:["1 1","2 1","1 0","2 2"],a:0,
+why:"i++ gives the old value, 0, then increments i. So a = 0 + 1 = 1 and i = 1.",
+eye:"i++ gives the old value, ++i gives the new one. In a for-loop header they behave the same."},
+{id:"double-bang",name:"!! to 0 or 1",kind:"Predict",tag:"C4",code:`uint32_t reg = 0x40;
+int on = !!(reg & 0x40);`,q:"What is on?",opts:["0x40","1","0","64"],a:1,
+why:"reg & 0x40 is 0x40, which is non-zero. !0x40 is 0, and !0 is 1.",
+eye:"!!x turns any non-zero value into exactly 1. It's handy for turning a masked bit into a clean true/false."},
+{id:"copy-loop",name:"*dst++ = *src++",kind:"Seasoned eye",tag:"C2",code:`while (n--)
+    *dst++ = *src++;`,q:"What does this loop do?",opts:["Copies n items from src to dst","Compares src and dst","Fills dst with zeros","Swaps the two buffers"],a:0,
+why:"Each pass copies *src into *dst and moves both pointers along. n-- runs the body exactly n times.",
+eye:"*dst++ = *src++ is the classic copy idiom. Read it as 'copy one, move both along'."},
+{id:"poll-flag",name:"Polling a flag",kind:"Read it",tag:"E8",code:`while (!(USART2->SR & USART_SR_TXE)) { }
+USART2->DR = 'A';`,q:"What does this do?",opts:["Sends 'A' over and over","Waits until the transmit register is empty, then sends 'A'","Waits for a received byte","Clears the TXE flag"],a:1,
+why:"TXE (transmit data register empty) is set by hardware when the UART can take the next byte. The loop spins until then.",
+eye:"while (!(REG & FLAG)) {} is polling: spin until hardware sets a flag. A pro immediately asks whether it can hang forever and whether it needs a timeout."},
+{id:"raw-toggle",name:"Base + offset",kind:"Read it",tag:"E3",code:`*(volatile uint32_t *)0x40020014 ^= (1u << 5);`,q:"GPIOA starts at 0x40020000. What does this line do?",opts:["Reads PA5","Toggles PA5 (ODR is at offset 0x14)","Makes PA5 an output","Enables the GPIOA clock"],a:1,
+why:"0x40020014 = GPIOA base + 0x14, the ODR. ^= flips bit 5, so the PA5 output toggles.",
+eye:"Split every peripheral address into base + offset in your head. 0x10 is IDR, 0x14 is ODR, 0x18 is BSRR."},
+{id:"isr-volatile",name:"ISR flag without volatile",kind:"Bug hunt",tag:"E6",code:`int done = 0;
+void TIM2_IRQHandler(void) { done = 1; }
+
+int main(void) {
+    start_timer();
+    while (!done) { }
+    led_on();
+}`,q:"Built with -O2, the LED never turns on. Why?",opts:["The timer never fires","done isn't volatile, so the compiler reads it once and loops forever","led_on is wrong","The ISR name is wrong"],a:1,
+why:"main never calls the ISR, so the compiler assumes done can't change inside the loop and keeps it in a register.",
+eye:"A variable shared with an ISR and read in a loop must be volatile. When something works in debug but not in release, a pro checks this first."},
+{id:"bsrr",name:"BSRR atomic reset",kind:"Read it",tag:"E3",code:`GPIOA->BSRR = (1u << (5 + 16));`,q:"What does this do?",opts:["Sets PA5 high","Drives PA5 low, atomically","Toggles PA16","Makes PA21 an output"],a:1,
+why:"BSRR's lower 16 bits set pins and its upper 16 bits reset them. Bit 21 = reset pin 5.",
+eye:"A plain = write to BSRR is atomic, with no read-modify-write, so it is safe even when an ISR also touches the port."},
+{id:"clock-first",name:"Clock first",kind:"Read it",tag:"E4",code:`RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;
+GPIOA->MODER |= (1u << 10);`,q:"Why is the first line there?",opts:["It resets GPIOA","It turns on GPIOA's clock. Without it, writes to GPIOA are ignored","It sets the CPU speed","It enables interrupts"],a:1,
+why:"Every STM32 peripheral starts with its clock gated off to save power. Registers of an unclocked peripheral don't respond.",
+eye:"'Enable the clock, then configure' is the opening move of every STM32 driver. When a peripheral does nothing, a pro checks RCC first."},
+{id:"volatile-not-atomic",name:"volatile is not atomic",kind:"Bug hunt",tag:"E6",code:`volatile uint32_t ticks;
+void SysTick_Handler(void) { ticks++; }
+
+/* in main: */
+ticks = ticks - 100;`,q:"Is the line in main safe?",opts:["Yes, ticks is volatile","No. Read, subtract and write are separate steps, so an interrupt in between is lost","Yes, it's one line","No, ticks should be signed"],a:1,
+why:"If SysTick fires between main's read and write, its increment is overwritten.",
+eye:"volatile guarantees real accesses, not atomicity. Any read-modify-write shared with an ISR needs interrupts off around it."},
+{id:"shift-mask",name:"Shift, then mask",kind:"Predict",tag:"C4",code:`uint32_t reg = 0x0000ABCD;
+reg >>= 8;
+reg &= 0xFF;`,q:"What is reg?",opts:["0xCD","0xAB","0xABCD","0x0A"],a:1,
+why:"Shifting right 8 gives 0x00AB. Masking with 0xFF keeps 0xAB.",
+eye:"Each hex digit is 4 bits, so >> 8 drops two hex digits. Pros shift hex in their head by digits."},
+{id:"cmsis-io",name:"__IO in CMSIS",kind:"Read it",tag:"E1 · C5",code:`#define __IO volatile
+typedef struct {
+    __IO uint32_t MODER;
+    __IO uint32_t OTYPER;
+} GPIO_TypeDef;`,q:"Why does CMSIS put __IO before every register?",opts:["To make registers faster","So every read and write really reaches the hardware","To make them read-only","It's only a comment"],a:1,
+why:"__IO expands to volatile, so the compiler never caches or drops a register access.",
+eye:"In vendor headers, __IO means volatile and __I means volatile const (read-only). Pros read these prefixes as access rules."},
+{id:"forever",name:"for (;;)",kind:"Read it",tag:"E1",code:`int main(void) {
+    init();
+    for (;;) {
+        poll_buttons();
+        update_leds();
+    }
+}`,q:"What is for (;;)?",opts:["A loop that runs once","An infinite loop, the firmware's main loop","A compile error","A loop that runs until init fails"],a:1,
+why:"A for with an empty condition never stops. Firmware's main() has nowhere to return to.",
+eye:"for (;;) and while (1) both mean forever. Every bare-metal project has one, and it is called the super-loop."},
+{id:"assign-in-if",name:"= inside if",kind:"Bug hunt",tag:"C1",code:`if (state = ERROR) {
+    reset();
+}`,q:"What does this do?",opts:["Calls reset only when state equals ERROR","Assigns ERROR to state, and calls reset whenever ERROR is non-zero","Compile error","Never calls reset"],a:1,
+why:"= assigns. The if then tests the assigned value, so state is overwritten every time.",
+eye:"= inside an if is almost always a typo for ==. Build with -Wall, and GCC will say 'suggest parentheses around assignment'."},
+{id:"memset-struct",name:"memset to start clean",kind:"Read it",tag:"C5",code:`Config cfg;
+memset(&cfg, 0, sizeof cfg);`,q:"What does this do?",opts:["Zeroes the first byte of cfg","Sets every byte of cfg to 0","Frees cfg","Copies cfg"],a:1,
+why:"memset fills sizeof cfg bytes, starting at &cfg, with 0.",
+eye:"memset(&x, 0, sizeof x) means 'start clean'. Watch for sizeof on a pointer by mistake: memset(p, 0, sizeof p) clears only 4 bytes."},
+{id:"state-machine",name:"switch state machine",kind:"Read it",tag:"C9",code:`switch (state) {
+case IDLE:  if (button) state = BLINK;
+            break;
+case BLINK: toggle_led();
+            if (!button) state = IDLE;
+            break;
+}`,q:"This runs every pass of the main loop. The button is held down. What happens?",opts:["Nothing","The LED toggles on every pass","The LED turns on once","state goes back to IDLE"],a:1,
+why:"The first pass moves IDLE to BLINK. From then on, each pass toggles, and it stays in BLINK while the button is held.",
+eye:"switch on a state variable inside the main loop is a state machine. Read each case as 'what I do here, and when I leave'."}
+];
+
+const BELTS = [
+  {name:"White belt",  xp:0,   color:"#f4f5f2"},
+  {name:"Yellow belt", xp:80,  color:"#f2c94c"},
+  {name:"Orange belt", xp:180, color:"#f2994a"},
+  {name:"Green belt",  xp:300, color:"#3aa865"},
+  {name:"Blue belt",   xp:450, color:"#2f80ed"},
+  {name:"Brown belt",  xp:620, color:"#8d5b3a"},
+  {name:"Black belt",  xp:820, color:"#1d1d1d"}
+];
+const NOTES = [
+  "Read the code before the question. Guess first, then check.",
+  "Speed comes from patterns, not from reading faster. Every kata is one more pattern.",
+  "A miss today comes back in a day. A hit comes back later. That's how it sticks.",
+  "Say the line out loud in plain words. If you can't, that's the line to study.",
+  "Seasoned programmers aren't smarter. They've seen the same twenty idioms a thousand times.",
+  "Five minutes every day beats an hour on Sunday."
+];
+const BOX_DAYS = [1, 2, 4, 8, 16];
+const PER_DAY = 5;
+
+// ---------- Dates ----------
+const pad = n => String(n).padStart(2, "0");
+const keyOf = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const today = () => keyOf(new Date());
+const addDays = (key, n) => { const [y, m, d] = key.split("-").map(Number); return keyOf(new Date(y, m - 1, d + n)); };
+
+// ---------- State ----------
+const LS = "c-dojo-progress";
+function fresh() { return {v: 1, xp: 0, streak: 0, best: 0, lastDone: null, cards: {}, days: {}, today: null, updatedAt: 0}; }
+let state = fresh();
+let ref = null;
+let saveChain = Promise.resolve();
+let started = 0, tick = null;
+
+function loadLocal() { try { const s = JSON.parse(localStorage.getItem(LS) || "null"); if (s && s.v === 1) return s; } catch (e) {} return null; }
+function save() {
+  state.updatedAt = Date.now();
+  try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
+  if (ref) {
+    const body = JSON.parse(JSON.stringify(state));
+    saveChain = saveChain.then(() => ref.set(body)).then(() => setSync("Progress synced. Sensei can see your misses.")).catch(() => setSync("Couldn't sync. Progress is kept in this browser."));
+  }
+}
+function setSync(t) { document.getElementById("sync").textContent = t; }
+
+// ---------- Picking today's katas ----------
+const byId = Object.fromEntries(KATAS.map(k => [k.id, k]));
+function pick(n, exclude) {
+  const t = today(), ex = new Set(exclude);
+  const due = KATAS.filter(k => state.cards[k.id] && state.cards[k.id].due <= t && !ex.has(k.id))
+    .sort((a, b) => state.cards[a.id].box - state.cards[b.id].box || (state.cards[a.id].due < state.cards[b.id].due ? -1 : 1));
+  const fresh = KATAS.filter(k => !state.cards[k.id] && !ex.has(k.id));
+  const out = [];
+  out.push(...due.slice(0, 2));                       // at most 2 reviews, so there's always something new
+  for (const k of fresh) { if (out.length >= n) break; out.push(k); }
+  for (const k of due.slice(2)) { if (out.length >= n) break; out.push(k); }
+  if (out.length < n) {                               // bank exhausted: earliest-due cards
+    const rest = KATAS.filter(k => !ex.has(k.id) && !out.includes(k))
+      .sort((a, b) => (state.cards[a.id]?.due || "") < (state.cards[b.id]?.due || "") ? -1 : 1);
+    out.push(...rest.slice(0, n - out.length));
+  }
+  return out.map(k => k.id);
+}
+function ensureToday() {
+  if (!state.today || state.today.date !== today()) {
+    state.today = {date: today(), ids: pick(PER_DAY, []), answers: {}, extra: 0};
+    save();
+  }
+}
+
+// ---------- Scoring ----------
+const target = k => 12 + 3 * k.code.split("\n").length;
+function beltFor(xp) { let i = 0; BELTS.forEach((b, j) => { if (xp >= b.xp) i = j; }); return i; }
+
+function answer(choice) {
+  const id = currentId(); if (!id) return;
+  const k = byId[id];
+  const secs = Math.max(1, Math.round((Date.now() - started) / 1000));
+  clearInterval(tick);
+  const ok = choice === k.a;
+  const c = state.cards[id] || {box: -1, right: 0, wrong: 0, best: null};
+  const wasReview = c.box >= 0;
+  if (ok) { c.box = Math.min(Math.max(c.box, 0) + 1, BOX_DAYS.length - 1); c.right++; c.best = c.best ? Math.min(c.best, secs) : secs; }
+  else { c.box = 0; c.wrong++; }
+  c.due = addDays(today(), ok ? BOX_DAYS[c.box] : 1);
+  c.last = today();
+  state.cards[id] = c;
+  const fast = ok && secs <= target(k);
+  const gained = ok ? 10 + (fast ? 5 : 0) : 2;
+  const beltBefore = beltFor(state.xp);
+  state.xp += gained;
+  state.today.answers[id] = {pick: choice, ok, secs, gained, fast, review: wasReview, beltUp: beltFor(state.xp) > beltBefore};
+  const d = state.days[today()] || {n: 0, ok: 0};
+  d.n++; if (ok) d.ok++;
+  state.days[today()] = d;
+  if (Object.keys(state.today.answers).length === PER_DAY && state.lastDone !== today()) {
+    state.streak = state.lastDone === addDays(today(), -1) ? state.streak + 1 : 1;
+    state.best = Math.max(state.best, state.streak);
+    state.lastDone = today();
+  }
+  save();
+  render();
+}
+function currentId() { return state.today.ids.find(id => !state.today.answers[id]); }
+
+// ---------- Rendering ----------
+const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const KW = new Set("int char unsigned signed void return if else for while do switch case break continue static const volatile struct typedef sizeof enum long short bool size_t uint8_t uint16_t uint32_t int32_t float double".split(" "));
+function hl(src) {
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(^[ \t]*#\s*\w+)|\b(0x[0-9A-Fa-f]+u?|\d+u?)\b|\b([A-Za-z_]\w*)\b/gm;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const t = esc(m[0]);
+    if (m[1]) out += `<span class="c">${t}</span>`;
+    else if (m[2]) out += `<span class="s">${t}</span>`;
+    else if (m[3]) out += `<span class="p">${t}</span>`;
+    else if (m[4]) out += `<span class="n">${t}</span>`;
+    else out += KW.has(m[5]) ? `<span class="k">${t}</span>` : t;
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+// inline `code` in prose: wrap C-looking fragments the author marked with no markup, so prose stays plain text
+const prose = s => esc(s);
+
+function renderStats() {
+  const t = today();
+  const doneToday = state.lastDone === t;
+  const atRisk = !doneToday && state.lastDone === addDays(t, -1) && state.streak > 0;
+  const shownStreak = (state.lastDone === t || state.lastDone === addDays(t, -1)) ? state.streak : 0;
+  const mastered = KATAS.filter(k => (state.cards[k.id]?.box ?? -1) >= 2).length;
+  document.getElementById("stats").innerHTML =
+    `<div class="stat${atRisk ? " risk" : ""}"><b>${shownStreak}</b><span>${atRisk ? "streak: train today" : "day streak"}</span></div>` +
+    `<div class="stat"><b>${state.xp}</b><span>XP</span></div>` +
+    `<div class="stat"><b>${mastered}/${KATAS.length}</b><span>idioms</span></div>`;
+}
+function renderBelt() {
+  const i = beltFor(state.xp), b = BELTS[i], nx = BELTS[i + 1];
+  const pct = nx ? Math.round(100 * (state.xp - b.xp) / (nx.xp - b.xp)) : 100;
+  document.getElementById("beltCard").innerHTML =
+    `<h3>Your belt</h3><div class="belt-now"><span class="belt-bar" style="background:${b.color}"></span><span class="belt-name">${b.name}</span></div>` +
+    `<div class="xpbar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>` +
+    `<div class="xpline">${nx ? `${nx.xp - state.xp} XP to ${nx.name}` : "Top of the ladder. Keep the streak alive."}</div>` +
+    `<div class="ladder">${BELTS.map((x, j) => `<span class="${j <= i ? "got" : ""}" style="background:${x.color}" title="${x.name} (${x.xp} XP)"></span>`).join("")}</div>`;
+}
+function renderHeat() {
+  const t = today(); let html = "";
+  for (let n = 34; n >= 0; n--) {
+    const k = addDays(t, -n), d = state.days[k];
+    const l = !d ? "" : d.ok >= 5 ? "l3" : d.ok >= 3 ? "l2" : "l1";
+    html += `<i class="${l}${n === 0 ? " today" : ""}" title="${k}: ${d ? d.ok + " of " + d.n + " right" : "no training"}"></i>`;
+  }
+  document.getElementById("heat").innerHTML = html;
+}
+function renderDeck() {
+  const got = KATAS.filter(k => (state.cards[k.id]?.box ?? -1) >= 2);
+  const seen = KATAS.filter(k => state.cards[k.id] && (state.cards[k.id].box ?? -1) < 2);
+  document.getElementById("deckCount").textContent = `${got.length} mastered · ${seen.length} in progress · ${KATAS.length - got.length - seen.length} still hidden`;
+  document.getElementById("deck").innerHTML =
+    got.map(k => `<span title="Mastered">${esc(k.name)}</span>`).join("") +
+    seen.map(k => `<span class="locked" title="Answer it right twice to master it">${esc(k.name)}</span>`).join("") ||
+    `<span class="locked">Answer a kata right twice to add it here</span>`;
+}
+
+function renderMat() {
+  const mat = document.getElementById("mat");
+  const T = state.today, ids = T.ids;
+  const cur = currentId();
+  const showing = viewing && T.answers[viewing] ? viewing : null;
+  const here = showing || cur;
+  const dots = ids.map((id, i) => {
+    const a = T.answers[id], cls = a ? (a.ok ? "ok" : "no") : id === cur ? "now" : "";
+    return `<button class="dot ${cls}${id === here ? " here" : ""}" ${a || id === cur ? `data-go="${id}"` : "disabled"} aria-label="Kata ${i + 1}"></button>`;
+  }).join("");
+
+  if (showing) { mat.innerHTML = kataHTML(showing, dots, true); bindKata(showing, true); bindDots(); return; }
+  if (!cur) { mat.innerHTML = doneHTML(dots); bindDone(); bindDots(); return; }
+  mat.innerHTML = kataHTML(cur, dots, false); bindKata(cur, false); bindDots();
+  started = Date.now(); clearInterval(tick);
+  const el = document.getElementById("timer");
+  tick = setInterval(() => { if (el) el.textContent = Math.round((Date.now() - started) / 1000) + "s / pro pace " + target(byId[cur]) + "s"; }, 500);
+}
+let viewing = null;
+
+// Navigation order: answered katas, then the current one (or null = the summary).
+function navList() { const T = state.today; const l = T.ids.filter(id => T.answers[id]); l.push(currentId() || null); return l; }
+function hereNow() { return viewing && state.today.answers[viewing] ? viewing : (currentId() || null); }
+function go(delta) {
+  const l = navList(); let i = l.indexOf(hereNow()); if (i < 0) i = l.length - 1;
+  const j = i + delta; if (j < 0 || j >= l.length) return;
+  const t = l[j]; viewing = t && state.today.answers[t] ? t : null; render();
+}
+function nextLabel(id) {
+  const l = navList(), t = l[l.indexOf(id) + 1];
+  return t === undefined ? "" : t === null ? "See today's summary" : state.today.answers[t] ? "Next ›" : "Next kata ›";
+}
+function bindDots() {
+  document.querySelectorAll(".dot[data-go]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.go; viewing = state.today.answers[id] ? id : null; render();
+  }));
+}
+
+function kataHTML(id, dots, answered) {
+  const k = byId[id], a = state.today.answers[id];
+  const review = a ? a.review : (state.cards[id] && state.cards[id].box >= 0);
+  const n = state.today.ids.indexOf(id) + 1;
+  const opts = k.opts.map((o, i) => {
+    let cls = "opt";
+    if (answered) { if (i === k.a) cls += " right"; else if (i === a.pick) cls += " wrong"; }
+    return `<button class="${cls}" data-i="${i}" ${answered ? "disabled" : ""}><span class="key">${i + 1}</span><span>${esc(o)}</span></button>`;
+  }).join("");
+  let result = "";
+  if (answered) {
+    result = `<div class="result">
+      <div class="verdict ${a.ok ? "ok" : "no"}">${a.ok ? (a.fast ? "Right, and at pro pace" : "Right") : "Not this time"}
+        <small>${a.secs}s · pro pace ${target(k)}s · +${a.gained} XP${a.beltUp ? " · new belt: " + BELTS[beltFor(state.xp)].name : ""}${a.ok ? "" : " · comes back tomorrow"}</small></div>
+      <div class="panel eye"><h4>The pro's eye</h4><p>${prose(k.eye)}</p></div>
+      <div class="panel why"><h4>Why</h4><p>${prose(k.why)}</p></div>
+      <div class="actions">${navList().indexOf(id) > 0 ? `<button class="btn ghost" id="prev">‹ Back</button>` : ""}<button class="btn" id="next">${nextLabel(id)}</button><span class="hint">← → to move · Enter for next</span></div>
+    </div>`;
+  }
+  const canBack = !answered && navList().length > 1;
+  return `<div class="progress">${dots}<span class="label">Kata ${n} of ${state.today.ids.length}</span></div>
+    <div class="kmeta"><span class="chip">${k.kind}</span>${review ? `<span class="chip review">Review</span>` : ""}<span class="chip tag">${k.tag}</span>
+      ${answered ? "" : `<span class="timer" id="timer">0s / pro pace ${target(k)}s</span>`}</div>
+    <h2 class="ktitle">${answered ? esc(k.name) : "Read the code first"}</h2>
+    <pre class="code">${hl(k.code)}</pre>
+    <p class="q">${esc(k.q)}</p>
+    <div class="opts">${opts}</div>${result}
+    ${answered ? "" : `<div class="actions" style="margin-top:14px">${canBack ? `<button class="btn ghost" id="prev">‹ Back</button>` : ""}<span class="hint">Keys 1–4 answer${canBack ? " · ← goes back" : ""}. The idiom's name shows after you answer, so it can't give the answer away.</span></div>`}`;
+}
+function bindKata(id, answered) {
+  if (!answered) document.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => { viewing = id; answer(+b.dataset.i); }));
+  const pv = document.getElementById("prev");
+  if (pv) pv.addEventListener("click", () => go(-1));
+  const nx = document.getElementById("next");
+  if (nx) { nx.addEventListener("click", () => go(1)); nx.focus({preventScroll: true}); }
+}
+
+function doneHTML(dots) {
+  const T = state.today, ans = Object.values(T.answers);
+  const ok = ans.filter(a => a.ok).length, xp = ans.reduce((s, a) => s + a.gained, 0);
+  const avg = Math.round(ans.reduce((s, a) => s + a.secs, 0) / ans.length);
+  const misses = T.ids.filter(id => !T.answers[id].ok).map(id => byId[id].name);
+  const note = NOTES[(new Date().getDate()) % NOTES.length];
+  return `<div class="done"><div class="progress">${dots}</div>
+    <h2>${ok === ans.length ? "Clean sweep. See you tomorrow." : "Today's training is done."}</h2>
+    <p class="note">${esc(note)}</p>
+    <div class="summary">
+      <div><b>${ok}/${ans.length}</b><span>right</span></div>
+      <div><b>+${xp}</b><span>XP today</span></div>
+      <div><b>${avg}s</b><span>average read</span></div>
+      <div><b>${state.streak}</b><span>day streak</span></div>
+    </div>
+    ${misses.length ? `<p>Coming back tomorrow: ${misses.map(esc).join(", ")}.</p>` : `<p>Nothing to review tomorrow. Tomorrow brings new idioms.</p>`}
+    <div class="actions"><button class="btn ghost" id="extra">Three more katas</button>
+      <button class="btn ghost" id="replay">Look back at today's katas</button></div></div>`;
+}
+function bindDone() {
+  document.getElementById("extra").addEventListener("click", () => {
+    state.today.ids.push(...pick(3, state.today.ids)); state.today.extra += 3; save(); render();
+  });
+  document.getElementById("replay").addEventListener("click", () => { viewing = state.today.ids[0]; render(); });
+}
+
+document.addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest("input,textarea")) return;
+  const cur = currentId();
+  if (!viewing && cur && /^[1-4]$/.test(e.key)) { viewing = cur; answer(+e.key - 1); }
+  else if (e.key === "ArrowLeft") go(-1);
+  else if (e.key === "ArrowRight") go(1);
+  else if (e.key === "Enter" && viewing && document.getElementById("next") && document.activeElement?.id !== "next") { document.getElementById("next").click(); }
+});
+
+let confirmReset = false;
+function renderReset() {
+  const box = document.getElementById("resetBox");
+  box.innerHTML = confirmReset
+    ? `<p class="hint" style="margin:0 0 10px">This erases your XP, belt, streak, idiom deck and today's katas, on every device. It can't be undone.</p>
+       <div class="actions"><button class="btn danger" id="resetYes">Reset everything</button><button class="btn ghost" id="resetNo">Cancel</button></div>`
+    : `<button class="linkbtn" id="resetAsk">Reset progress…</button>`;
+  const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener("click", fn); };
+  on("resetAsk", () => { confirmReset = true; renderReset(); });
+  on("resetNo", () => { confirmReset = false; renderReset(); });
+  on("resetYes", () => { confirmReset = false; viewing = null; state = fresh(); save(); render(); });
+}
+
+function render() { ensureToday(); renderStats(); renderBelt(); renderHeat(); renderDeck(); renderMat(); renderReset(); }
+
+// ---------- Boot ----------
+state = loadLocal() || fresh();
+render();
+(async () => {
+  try {
+    const db = window.claude?.use ? await window.claude.use("db") : null;
+    if (!db) return;
+    ref = db.doc("dojo/progress");
+    const snap = await ref.get();
+    const remote = snap.exists ? snap.data() : null;
+    if (remote && remote.v === 1 && (remote.updatedAt || 0) >= (state.updatedAt || 0)) {
+      state = JSON.parse(JSON.stringify(remote));
+      try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
+      viewing = null; render();
+      setSync("Progress synced. Sensei can see your misses.");
+    } else if (state.updatedAt) { save(); }
+    else setSync("Progress syncs after your first answer.");
+  } catch (e) { ref = null; }
+})();
+</script>
+
+</body></html>
