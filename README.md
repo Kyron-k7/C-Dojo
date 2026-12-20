@@ -191,17 +191,18 @@ Built on the [learn-c.org](https://www.learn-c.org) topic list. Two tracks, 22 t
 
 ## Running it
 
-Everything is static HTML and JavaScript.
+Everything is static HTML and JavaScript. Start at `index.html`: one **C Dojo** page with three tabs. **Daily** is the five-katas-a-day habit, **Basics** and **Advanced** are the two tracks of the topic courses. Daily and the courses keep separate XP and streaks.
 
 ```bash
 git clone <this repo> && cd C-Dojo
 
-# simplest: open the page in a browser
-xdg-open daily-dojo/index.html          # or advanced-dojo/index.html
+# simplest: open the front page (tabs: Daily | Basics | Advanced)
+xdg-open index.html
 
 # if your browser blocks local scripts, serve the folder instead
 python3 -m http.server 8000
-# then visit  http://localhost:8000/daily-dojo/   or   /advanced-dojo/
+# then visit  http://localhost:8000/   (the individual pages also work on their own:
+#            /daily-dojo/  and  /advanced-dojo/)
 ```
 
 The coding tasks and problems need **gcc** on your own machine. The page does not compile anything for you.
@@ -224,6 +225,7 @@ The "new quiz" button, which asked Claude to write fresh questions, is also unav
 C-Dojo/
 ├── README.md
 ├── LICENSE
+├── index.html                front page: Daily / Basics / Advanced tabs
 ├── daily-dojo/
 │   └── index.html            one file: engine + all 40 katas
 └── advanced-dojo/
