@@ -36,9 +36,9 @@ iframe[hidden] { display: none; }
 <header class="bar">
   <h1 class="brand">C Dojo<small>Read C like a seasoned programmer.</small></h1>
   <nav class="tabs" role="tablist" aria-label="C Dojo sections">
-    <button type="button" role="tab" data-tab="daily">Daily<small>5 katas a day</small></button>
     <button type="button" role="tab" data-tab="basics">Basics<small>brush up the fundamentals</small></button>
     <button type="button" role="tab" data-tab="advanced">Advanced<small>topic courses</small></button>
+    <button type="button" role="tab" data-tab="daily">Daily Tasks<small>5 katas a day</small></button>
   </nav>
 </header>
 
@@ -91,7 +91,7 @@ function show(name) {
 
 buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
-show(location.hash.slice(1) || saved(TAB_LS) || "daily");
+show(location.hash.slice(1) || saved(TAB_LS) || "basics");
 </script>
 </body>
 </html>

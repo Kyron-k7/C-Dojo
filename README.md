@@ -191,12 +191,12 @@ Built on the [learn-c.org](https://www.learn-c.org) topic list. Two tracks, 22 t
 
 ## Running it
 
-Everything is static HTML and JavaScript. Start at `index.html`: one **C Dojo** page with three tabs. **Daily** is the five-katas-a-day habit, **Basics** and **Advanced** are the two tracks of the topic courses. Daily and the courses keep separate XP and streaks.
+Everything is static HTML and JavaScript. Start at `index.html`: one **C Dojo** page with three tabs. **Basics** and **Advanced** are the two tracks of the topic courses, and **Daily Tasks** is the five-katas-a-day habit. Daily and the courses keep separate XP and streaks.
 
 ```bash
 git clone <this repo> && cd C-Dojo
 
-# simplest: open the front page (tabs: Daily | Basics | Advanced)
+# simplest: open the front page (tabs: Basics | Advanced | Daily Tasks)
 xdg-open index.html
 
 # if your browser blocks local scripts, serve the folder instead
@@ -225,7 +225,7 @@ The "new quiz" button, which asked Claude to write fresh questions, is also unav
 C-Dojo/
 ├── README.md
 ├── LICENSE
-├── index.html                front page: Daily / Basics / Advanced tabs
+├── index.html                front page: Basics / Advanced / Daily Tasks tabs
 ├── daily-dojo/
 │   └── index.html            one file: engine + all 40 katas
 └── advanced-dojo/
