@@ -159,6 +159,8 @@ aside { display: grid; gap: 16px; min-width: 0; }
 }
 </style>
 
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add("embed");</script>
+<style>html.embed .brand, html.embed .switch { display: none !important; } html.embed .top { justify-content: flex-end; }</style>
 <div class="wrap">
   <header class="top">
     <h1 class="brand">C Dojo<small>Five katas a day. Read code the way a seasoned programmer does.</small></h1>

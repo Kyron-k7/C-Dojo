@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Dojo</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f5f3f0; --surface: #ffffff; --ink: #23201d; --muted: #6b645d; --line: #e2ddd6;
+  --accent: #a3461f; --accent-ink: #ffffff;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #171513; --surface: #201d1b; --ink: #ece6e0; --muted: #a59d95; --line: #35302c; --accent: #e08a5e; --accent-ink: #1a1512; }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+       padding: 12px 22px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.brand { margin: 0; font: 700 1.35rem var(--display); letter-spacing: -.01em; }
+.brand small { display: block; font: 400 .8rem var(--body); color: var(--muted); letter-spacing: 0; }
+.tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
+.tabs button { border: 0; background: none; color: var(--muted); font: 600 .95rem var(--body); padding: 8px 18px; border-radius: 9px; cursor: pointer; }
+.tabs button small { display: block; font: 400 .7rem var(--body); opacity: .85; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
+iframe[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1 class="brand">C Dojo<small>Read C like a seasoned programmer.</small></h1>
+  <nav class="tabs" role="tablist" aria-label="C Dojo sections">
+    <button type="button" role="tab" data-tab="daily">Daily<small>5 katas a day</small></button>
+    <button type="button" role="tab" data-tab="basics">Basics<small>brush up the fundamentals</small></button>
+    <button type="button" role="tab" data-tab="advanced">Advanced<small>topic courses</small></button>
+  </nav>
+</header>
+
+<iframe id="daily" title="Daily katas" hidden></iframe>
+<iframe id="learn" title="Topic courses" hidden></iframe>
+
+<script>
+/* One shell, two engines. Daily is the kata deck; Basics and Advanced are the two tracks of the topic courses.
+   Both pages are opened with ?embed=1, which hides their own title bar and track switch. They are same-origin,
+   so each keeps its own progress in this browser's localStorage. */
+const TABS = {
+  daily:    { frame: "daily", src: "daily-dojo/index.html?embed=1" },
+  basics:   { frame: "learn", src: "advanced-dojo/index.html?embed=1", track: "basics" },
+  advanced: { frame: "learn", src: "advanced-dojo/index.html?embed=1", track: "advanced" },
+};
+const TRACK_LS = "c-adv-dojo-track";     // the topic-course page reads this key to pick its track on load
+const TAB_LS = "c-dojo-shell-tab";
+const frames = { daily: document.getElementById("daily"), learn: document.getElementById("learn") };
+const buttons = [...document.querySelectorAll("[data-tab]")];
+
+function saved(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+function show(name) {
+  const t = TABS[name] || TABS.daily;
+  name = TABS[name] ? name : "daily";
+  const f = frames[t.frame];
+
+  if (t.track) {
+    const loaded = f.dataset.loaded === "1";
+    if (!loaded) save(TRACK_LS, t.track);                  // set before the page first loads
+    else {
+      try {                                                 // already running: switch track and go to its home
+        const w = f.contentWindow;
+        if (w.eval("homeTrack") !== t.track) { w.setTrack(t.track); w.open(null); }
+      } catch (e) { save(TRACK_LS, t.track); f.src = f.src; }
+    }
+  }
+  if (!f.getAttribute("src")) {
+    f.addEventListener("load", () => { f.dataset.loaded = "1"; }, { once: true });
+    f.src = t.src;
+  }
+
+  for (const k in frames) frames[k].hidden = frames[k] !== f;
+  buttons.forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  save(TAB_LS, name);
+  if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
+  document.title = "C Dojo · " + name[0].toUpperCase() + name.slice(1);
+}
+
+buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+show(location.hash.slice(1) || saved(TAB_LS) || "daily");
+</script>
+</body>
+</html>

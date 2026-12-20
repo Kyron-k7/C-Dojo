@@ -229,6 +229,8 @@ footer { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 8px 18px; color:
 @media (prefers-reduced-motion: no-preference) { .opt, .topic, .choice { transition: border-color .15s } }
 </style>
 
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add("embed");</script>
+<style>html.embed .brand, html.embed .switch { display: none !important; } html.embed .top { justify-content: flex-end; }</style>
 <div class="wrap">
   <header class="top">
     <button class="brand" id="home" type="button">C Advanced Dojo<small>Quiz, then the lesson, then you write the code.</small></button>
