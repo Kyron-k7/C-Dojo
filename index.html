@@ -31,14 +31,16 @@ body { display: flex; flex-direction: column; background: var(--bg); color: var(
 iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
 iframe[hidden] { display: none; }
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <header class="bar">
-  <h1 class="brand">C Dojo<small>Read C like a seasoned programmer.</small></h1>
+  <div style="display:flex;align-items:center;gap:14px"><span class="seal" aria-hidden="true">C</span><h1 class="brand">C Dojo<small>Train the blade: read C like a seasoned programmer.</small></h1></div>
   <nav class="tabs" role="tablist" aria-label="C Dojo sections">
-    <button type="button" role="tab" data-tab="basics">Basics<small>brush up the fundamentals</small></button>
-    <button type="button" role="tab" data-tab="advanced">Advanced<small>topic courses</small></button>
-    <button type="button" role="tab" data-tab="daily">Daily Tasks<small>5 katas a day</small></button>
+    <button type="button" role="tab" data-tab="basics">Basics<small>fundamentals</small></button>
+    <button type="button" role="tab" data-tab="advanced">Advanced<small>techniques</small></button>
+    <button type="button" role="tab" data-tab="daily">Daily Tasks<small>5 katas</small></button>
+    <button type="button" role="tab" data-tab="ai">AI Path<small>machine learning in C</small></button>
   </nav>
 </header>
 
@@ -53,6 +55,7 @@ const TABS = {
   daily:    { frame: "daily", src: "daily-dojo/index.html?embed=1" },
   basics:   { frame: "learn", src: "advanced-dojo/index.html?embed=1", track: "basics" },
   advanced: { frame: "learn", src: "advanced-dojo/index.html?embed=1", track: "advanced" },
+  ai:       { frame: "learn", src: "advanced-dojo/index.html?embed=1", track: "ai" },
 };
 const TRACK_LS = "c-adv-dojo-track";     // the topic-course page reads this key to pick its track on load
 const TAB_LS = "c-dojo-shell-tab";
@@ -86,7 +89,7 @@ function show(name) {
   buttons.forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   save(TAB_LS, name);
   if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
-  document.title = "C Dojo · " + name[0].toUpperCase() + name.slice(1);
+  document.title = "C Dojo · " + (name === "ai" ? "AI Path" : name[0].toUpperCase() + name.slice(1));
 }
 
 buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));

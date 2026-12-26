@@ -1,0 +1,24 @@
+/* C Dojo theme: warm paper and ink with a red accent. Loaded after each page's own styles. */
+:root:root:root {
+  --bg: #efe8da; --surface: #faf6ec; --ink: #1f1a17; --muted: #6a5f54; --line: #d6cab4;
+  --accent: #a8261b; --accent-ink: #fff8ee; --accent-soft: #f3ddd2; --code-bg: #f3ecdd; --code-ink: #241f1b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:root:root:not([data-theme="light"]) {
+    --bg: #14110f; --surface: #1e1916; --ink: #efe6d6; --muted: #a89c8b; --line: #3a302a;
+    --accent: #e0563f; --accent-ink: #1a100d; --accent-soft: #3a1f19; --code-bg: #110e0c; --code-ink: #eadfcd;
+  }
+}
+/* cards */
+.topic, .hero, .card, .mat { border-radius: 4px !important; }
+.topic { border-top: 3px solid var(--ink); }
+.topic.done { border-top-color: var(--accent); }
+.hero { border-left: 5px solid var(--accent); }
+.btn { border-radius: 3px; }
+/* levels */
+.level { margin-bottom: 28px; }
+.level-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.seal { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font: 700 1.5rem var(--display); }
+.level-head h3 { margin: 0; font-size: 1.2rem; }
+.level-head p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+.level-count { margin-left: auto; white-space: nowrap; color: var(--muted); font-size: .85rem; }

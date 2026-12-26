@@ -229,6 +229,7 @@ footer { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 8px 18px; color:
 @media (prefers-reduced-motion: no-preference) { .opt, .topic, .choice { transition: border-color .15s } }
 </style>
 
+<link rel="stylesheet" href="../theme.css">
 <script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add("embed");</script>
 <style>html.embed .brand, html.embed .switch { display: none !important; } html.embed .top { justify-content: flex-end; }</style>
 <div class="wrap">
@@ -270,7 +271,28 @@ const CURRICULUM = [
   { track: "basics", title: "Basics", note: "Fundamentals underneath the syntax. Dip in whenever you want to brush up.", topics: [
     ["vars", "Variables and Types"], ["arrays", "Arrays"], ["multiarr", "Multidimensional Arrays"], ["cond", "Conditions"],
     ["strings", "Strings"], ["forloops", "For loops"], ["whileloops", "While loops"], ["functions", "Functions"], ["static", "Static"] ] },
+  { track: "ai", title: "AI path", note: "Machine learning in C. Take it after Basics and Advanced.", topics: [
+    ["numbers", "Vectors and matrices"] ] },
 ];
+/* Levels group each track's topics, in order, by the skill they train: [name, focus, topic ids].
+   A new topic must be listed here as well as in CURRICULUM, or it will not show on the home page. */
+const LEVELS = {
+  ai: [
+    ["Numbers", "Floats, vectors and matrices: the arithmetic every model is made of.", ["numbers"]],
+  ],
+  basics: [
+    ["Footwork", "Stand on solid ground: what your data is and how it sits in memory.", ["vars", "arrays", "multiarr"]],
+    ["Strikes", "Control the flow: decide, repeat, and walk a string without overshooting.", ["cond", "strings", "forloops", "whileloops"]],
+    ["Discipline", "Shape your code: functions, lifetimes and what survives a call.", ["functions", "static"]],
+  ],
+  advanced: [
+    ["The Grip", "Hold the blade: pointers, structs and changing data through an address.", ["pointers", "structs", "byref"]],
+    ["The Stance", "Own your memory: allocate it, walk it, give it back.", ["dynalloc", "arrptr"]],
+    ["The Forms", "Practise the kata: recursion, lists and trees.", ["recursion", "linkedlist", "bintree"]],
+    ["The Edge", "Cut precisely, as on a microcontroller: unions, address maths, callbacks and bits.", ["unions", "ptrarith", "funcptr", "bitmasks"]],
+    ["The Scroll", "Write it down so it survives: files, binary records and errors.", ["fileio"]],
+  ],
+};
 const trackOf = id => CURRICULUM.find(t => t.topics.some(x => x[0] === id));
 const readyIn = t => t.topics.map(x => x[0]).filter(id => Dojo.sections[id]);
 
@@ -742,16 +764,20 @@ function renderHome() {
     : order.length ? `<div class="hero"><div><span class="eyebrow">All cleared</span><h2>Every ${esc(T.title)} topic passed and built.</h2><p>Take a new quiz on any topic to keep it sharp, or finish the problems.</p></div></div>` : "";
   const sw = `<div class="switch" role="tablist" aria-label="Track">${CURRICULUM.map(t => { const r = readyIn(t);
     return `<button type="button" role="tab" data-track="${t.track}" aria-selected="${t === T}">${esc(t.title)}<span>${r.filter(cleared).length}/${r.length || t.topics.length}</span></button>`; }).join("")}</div>`;
-  const tracks = [T].map(t => {
-    const cards = t.topics.map(([id, title], n0) => {
-      const S = Dojo.sections[id], n = n0 + 1;
-      return `<button class="topic ${cleared(id) ? "done" : ""}" type="button" ${S ? `data-open="${id}"` : "disabled"}>
+  const card = ([id, title], n) => {
+    const S = Dojo.sections[id];
+    return `<button class="topic ${cleared(id) ? "done" : ""}" type="button" ${S ? `data-open="${id}"` : "disabled"}>
         <span class="num">${String(n).padStart(2, "0")}${cleared(id) ? " · cleared" : ""}</span><h3>${esc(title)}</h3>
         ${S ? `<div class="pips">${pipsFor(id)}</div>` : `<span class="muted">Not written yet</span>`}</button>`;
-    }).join("");
-    const ready = t.topics.filter(x => Dojo.sections[x[0]]).length;
-    return `<section class="track"><div class="track-head"><h2>${esc(t.title)}</h2><span>${ready ? esc(t.note) : "Coming later"}</span></div><div class="grid">${cards}</div></section>`;
+  };
+  const levels = (LEVELS[T.track] || []).map(([name, focus, ids], k) => {
+    const mine = T.topics.filter(x => ids.includes(x[0]));
+    return `<section class="level"><div class="level-head"><span class="seal" aria-hidden="true">${k + 1}</span>
+      <div><h3>Level ${k + 1} · ${esc(name)}</h3><p>${esc(focus)}</p></div>
+      <span class="level-count">${mine.filter(x => cleared(x[0])).length}/${mine.length} cleared</span></div>
+      <div class="grid">${mine.map(x => card(x, T.topics.indexOf(x) + 1)).join("")}</div></section>`;
   }).join("");
+  const tracks = `<section class="track"><div class="track-head"><h2>${esc(T.title)}</h2><span>${esc(T.note)}</span></div>${levels}</section>`;
   return sw + hero + tracks;
 }
 function renderSection() {

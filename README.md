@@ -189,6 +189,14 @@ Built on the [learn-c.org](https://www.learn-c.org) topic list. Two tracks, 22 t
 
 ---
 
+## Levels and the AI path
+
+**Basics** has 3 levels and **Advanced** has 5, each training one skill. The **AI Path** tab is for after those: machine learning written in C. Level 1, *Numbers*, is ready. Planned next: neurons, autograd, a small transformer, GPT-2, and compute kernels.
+
+**Using an AI agent?** Point it at [AGENTS.md](AGENTS.md) so it tutors you without handing you the answers.
+
+---
+
 ## Running it
 
 Everything is static HTML and JavaScript. Start at `index.html`: one **C Dojo** page with three tabs. **Basics** and **Advanced** are the two tracks of the topic courses, and **Daily Tasks** is the five-katas-a-day habit. Daily and the courses keep separate XP and streaks.
