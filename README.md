@@ -191,7 +191,24 @@ Built on the [learn-c.org](https://www.learn-c.org) topic list. Two tracks, 22 t
 
 ## Levels and the AI path
 
-**Basics** has 3 levels and **Advanced** has 5, each training one skill. The **AI Path** tab is for after those: machine learning written in C. Level 1, *Numbers*, is ready. Planned next: neurons, autograd, a small transformer, GPT-2, and compute kernels.
+**Basics** has 3 levels and **Advanced** has 5, each training one skill. The **AI Path** tab is for after those: machine learning written in C. 
+
+The goal: start having never seen C, finish Basics and Advanced, then write your own GPT.
+
+| Level | What you build | |
+|---|---|---|
+| 1. Numbers | fast matrix multiply | ready |
+| 2. Neurons | a network that reads digits | ready |
+| 3. Backpropagation | a network with hidden layers | planned |
+| 4. Autograd | a small engine that finds its own gradients | planned |
+| 5. Training well | batches, loss curves, real handwritten digits | planned |
+| 6. Words as numbers | a tokenizer and embeddings | planned |
+| 7. Next letter | a model that writes letter by letter | planned |
+| 8. Attention | letting letters look at each other | planned |
+| 9. Transformer | the full block | planned |
+| 10. Your GPT | a tiny GPT trained on your own text | planned |
+| 11. Speed | threads and SIMD kernels | planned |
+| 12. GPU and GPT-2 | GPU kernels and loading GPT-2 | planned |
 
 ## Using an AI agent?
 
