@@ -137,7 +137,7 @@ Other things on the page: a **streak** counter, a **5-week heatmap**, an **idiom
 
 ## 2. Advanced Dojo — the deep end
 
-Built on the [learn-c.org](https://www.learn-c.org) topic list. Three tracks, 34 topics.
+Built on the [learn-c.org](https://www.learn-c.org) topic list. Three tracks, 42 topics.
 
 ```
   ADVANCED (the main path - go in order)          BASICS (brush-up, any order)
@@ -191,7 +191,7 @@ Built on the [learn-c.org](https://www.learn-c.org) topic list. Three tracks, 34
 
 ## Levels and the AI path
 
-**Basics** has 3 levels and **Advanced** has 5, each training one skill. The **AI Path** tab is for after those: machine learning written in C. 
+**Basics** has 5 levels and **Advanced** has 5, each training one skill. The **AI Path** tab is for after those: machine learning written in C. 
 
 The goal: start having never seen C, finish Basics and Advanced, then write your own GPT.
 
@@ -266,9 +266,9 @@ C-Dojo/
 │   └── index.html            one file: engine + all 40 katas
 └── advanced-dojo/
     ├── index.html            engine + curriculum (the topic list lives here)
-    ├── sections/<topic>.js   quiz, lesson and coding task      (34 files)
-    ├── problems/<topic>.js   LeetCode-style problems + tests   (34 files)
-    └── drills/<topic>.js     concept→pattern map + timed drills (34 files)
+    ├── sections/<topic>.js   quiz, lesson and coding task      (42 files)
+    ├── problems/<topic>.js   LeetCode-style problems + tests   (42 files)
+    └── drills/<topic>.js     concept→pattern map + timed drills (42 files)
 ```
 
 Each topic has the same three files, so the page loads them by name.

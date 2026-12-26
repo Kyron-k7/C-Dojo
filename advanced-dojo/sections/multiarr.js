@@ -165,7 +165,28 @@ for (int j = 0; j < C; j++)
     { note: "Common traps: writing `int a[][]` in a parameter; passing a 2D array as `int **`; swapping rows and cols in a non-square loop; assuming `a[0][4]` is an error (it is the same memory as `a[1][0]`, but formally out of bounds of row 0, so the compiler may misbehave); and `sizeof` on a 2D parameter, which gives the size of a row pointer.", kind: "watch" },
     { h: "On the STM32" },
     { note: "2D arrays show up as lookup tables and framebuffers. A 5x7 font is `static const uint8_t font[96][5]` (one row of 5 column bytes per ASCII character), placed in flash by `const`. A 128x64 SSD1306 OLED buffer is `uint8_t fb[8][128]`: 8 pages of 128 bytes, one bit per pixel, and `fb[page]` is exactly the 128-byte block you send over I2C or SPI in one transfer, because each row is contiguous. A keypad scan stores `uint8_t keys[4][4]`. On a Cortex-M4 there is no data cache by default, but the row-major rule still matters for DMA: only a row is contiguous, so only a row can be sent in one burst.", kind: "embedded" },
-    { note: "A 2D array is an array of rows stored back to back (row-major). `a[i][j]` is at `(i * C + j) * sizeof(T)`: only the column count is needed, so parameters are `int a[][C]`, which really means `int (*a)[C]`. `int **` is a different thing. Flatten with `i * cols + j` for run-time shapes. `char grid[R][W]` stores characters; `const char *list[R]` stores pointers. Inner loop on the last index.", kind: "remember" }
+    { note: "A 2D array is an array of rows stored back to back (row-major). `a[i][j]` is at `(i * C + j) * sizeof(T)`: only the column count is needed, so parameters are `int a[][C]`, which really means `int (*a)[C]`. `int **` is a different thing. Flatten with `i * cols + j` for run-time shapes. `char grid[R][W]` stores characters; `const char *list[R]` stores pointers. Inner loop on the last index.", kind: "remember" },
+
+    { h: "Level project" },
+    { p: "**Goal:** build a small cinema booking board with arrays. It has 4 rows of 6 seats. `.` is free and `X` is taken. Use fixed bookings in `main`, not typed input." },
+    { list: [
+      "Make `char seats[4][6]` and fill it with `.` using two loops.",
+      "Write `show` to print the grid, one row per line.",
+      "Write `book(row, col)`. Refuse a seat outside the grid or already taken.",
+      "Count the free seats in each row and print them.",
+      "Find the first row that has 3 free seats side by side."
+    ] },
+    { diagram: String.raw`book 0 0: ok
+book 0 1: ok
+book 0 1: taken
+book 9 0: no such seat
+XX....
+......
+......
+......
+free per row: 4 6 6 6
+first 3 together: row 0, seat 2`,
+      caption: "A sample run. Rows and seats are counted from 0." }
   ],
   task: {
     title: "Matrix toolkit",

@@ -190,7 +190,25 @@ printf("%.*s\n", (int)(p - word), word);`,
       caption: "`now - start >= timeout` with unsigned values stays correct even when the tick counter wraps around." },
     { h: "On the STM32" },
     { note: "Status-flag polling is everywhere in register-level STM32 code: `while (!(RCC->CR & RCC_CR_HSERDY)) {}` waits for the external crystal, `while (!(ADC1->SR & ADC_SR_EOC)) {}` waits for a conversion. CMSIS declares registers with `__IO`, which is `volatile`, so these loops are correct. Your own flags need it too: `static volatile bool rx_done;` set in `USART2_IRQHandler` and polled in `main`. And give waits on external parts (HSE crystal, I2C slaves) a timeout: a missing crystal should report an error and fall back to HSI, not freeze the board.", kind: "embedded" },
-    { note: "`while` tests first (0 or more passes), `do-while` tests last (1 or more). Exit in the middle with `for (;;)` plus `break`. `int c` for `getchar`, with parentheses around the assignment. `while (*p)` walks to the terminator. `while (n--)` runs n times. Polled flags must be `volatile`, and real-world waits need a timeout.", kind: "remember" }
+    { note: "`while` tests first (0 or more passes), `do-while` tests last (1 or more). Exit in the middle with `for (;;)` plus `break`. `int c` for `getchar`, with parentheses around the assignment. `while (*p)` walks to the terminator. `while (n--)` runs n times. Polled flags must be `volatile`, and real-world waits need a timeout.", kind: "remember" },
+
+    { h: "Level project" },
+    { p: "**Goal:** build a text checker using conditions, strings and loops. It looks at a fixed sentence in your program and reports what is in it." },
+    { list: [
+      "Put a sentence in a `char` array.",
+      "Walk it with a `while` loop until the `'\\0'`.",
+      "Count letters, digits and spaces with `if` and `else if`.",
+      "Count the words: a word starts at a non-space that follows a space or the start.",
+      "Keep track of the length of the longest word.",
+      "Try an empty string and a string of only spaces."
+    ] },
+    { diagram: String.raw`text: "I have 2 red kites"
+letters: 12
+digits: 1
+spaces: 4
+words: 5
+longest word: 5`,
+      caption: "A sample run." }
   ],
   task: {
     title: "Event loops on a fake device",

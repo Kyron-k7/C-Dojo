@@ -191,7 +191,25 @@ int bit_count4(unsigned v)
     { note: "When you open a `.c` file, scan for `static`. The non-static functions are the module's public API, and they should all appear in its header. Static file-scope variables are the module's private state. Static locals are hidden state inside one function: ask immediately whether that function is called from an interrupt.", kind: "eye" },
     { h: "On the STM32" },
     { note: "The startup file (`startup_stm32f446xx.s`) runs `Reset_Handler`: it copies `.data` initial values from flash to SRAM, fills `.bss` with zeros, then calls `SystemInit` and `main`. So the C guarantee that statics start at zero is literally a loop in the startup code. The linker map (`.map` file) shows how many bytes each section takes: `.data` costs both flash and RAM, `.bss` costs only RAM. A large `static const` table lives in flash and costs no RAM at all, which is why lookup tables are always `static const`. Any static shared with an interrupt handler must also be `volatile`, or the optimiser may keep it in a register.", kind: "embedded" },
-    { note: "Inside a function, `static` means: lives forever, initialised once (to zero by default), shared by all callers. At file scope, `static` means: private to this `.c` file. In `a[static n]`, it means: at least n elements, not NULL. `extern` declares, it never defines. `.data` holds non-zero initial values, `.bss` holds zeros, the stack holds automatic locals.", kind: "remember" }
+    { note: "Inside a function, `static` means: lives forever, initialised once (to zero by default), shared by all callers. At file scope, `static` means: private to this `.c` file. In `a[static n]`, it means: at least n elements, not NULL. `extern` declares, it never defines. `.data` holds non-zero initial values, `.bss` holds zeros, the stack holds automatic locals.", kind: "remember" },
+
+    { h: "Level project" },
+    { p: "**Goal:** build a tiny drink machine using functions and `static`. The money put in and the number of cans stay private, and only your functions change them. Call them from `main` with fixed values." },
+    { list: [
+      "Keep `static int credit;` and `static int cans = 3;` at the top of the file.",
+      "Write `insert(coin)`. Accept only 1, 5 and 10.",
+      "Write `buy()`. A can costs 15. Check the credit and the stock.",
+      "Write `refund()` that returns the credit and sets it to 0.",
+      "Count sales with a `static` local inside `buy`.",
+      "Test the sad cases: a bad coin, too little money, an empty machine."
+    ] },
+    { diagram: String.raw`insert 10: credit 10
+buy: need 5 more
+insert 3: coin refused
+insert 10: credit 20
+buy: can number 1, credit 5
+refund: 5`,
+      caption: "A sample run." }
   ],
   task: {
     title: "Build a tiny event logger module",
