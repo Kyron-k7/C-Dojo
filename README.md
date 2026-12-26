@@ -137,7 +137,7 @@ Other things on the page: a **streak** counter, a **5-week heatmap**, an **idiom
 
 ## 2. Advanced Dojo — the deep end
 
-Built on the [learn-c.org](https://www.learn-c.org) topic list. Two tracks, 22 topics.
+Built on the [learn-c.org](https://www.learn-c.org) topic list. Three tracks, 34 topics.
 
 ```
   ADVANCED (the main path - go in order)          BASICS (brush-up, any order)
@@ -201,14 +201,14 @@ The goal: start having never seen C, finish Basics and Advanced, then write your
 | 2. Neurons | a network that reads digits | ready |
 | 3. Backpropagation | a network with hidden layers | ready |
 | 4. Autograd | a small engine that finds its own gradients | ready |
-| 5. Training well | batches, loss curves, real handwritten digits | planned |
-| 6. Words as numbers | a tokenizer and embeddings | planned |
-| 7. Next letter | a model that writes letter by letter | planned |
-| 8. Attention | letting letters look at each other | planned |
-| 9. Transformer | the full block | planned |
-| 10. Your GPT | a tiny GPT trained on your own text | planned |
-| 11. Speed | threads and SIMD kernels | planned |
-| 12. GPU and GPT-2 | GPU kernels and loading GPT-2 | planned |
+| 5. Training well | batches, loss curves, real handwritten digits | ready |
+| 6. Words as numbers | a tokenizer and embeddings | ready |
+| 7. Next letter | a model that writes letter by letter | ready |
+| 8. Attention | letting letters look at each other | ready |
+| 9. Transformer | the full block | ready |
+| 10. Your GPT | a tiny GPT trained on your own text | ready |
+| 11. Speed | threads and SIMD kernels | ready |
+| 12. GPU and GPT-2 | GPU kernels and loading GPT-2 | ready |
 
 ## Using an AI agent?
 
@@ -241,7 +241,7 @@ python3 -m http.server 8000
 #            /daily-dojo/  and  /advanced-dojo/)
 ```
 
-The coding tasks and problems need **gcc** on your own machine. The page does not compile anything for you.
+The coding tasks and problems need **gcc** on your own machine. Some AI Path programs also need `-lm` (maths) or `-pthread` (threads). The page does not compile anything for you.
 
 ### Where your progress lives
 
@@ -266,9 +266,9 @@ C-Dojo/
 │   └── index.html            one file: engine + all 40 katas
 └── advanced-dojo/
     ├── index.html            engine + curriculum (the topic list lives here)
-    ├── sections/<topic>.js   quiz, lesson and coding task      (22 files)
-    ├── problems/<topic>.js   LeetCode-style problems + tests   (22 files)
-    └── drills/<topic>.js     concept→pattern map + timed drills (22 files)
+    ├── sections/<topic>.js   quiz, lesson and coding task      (34 files)
+    ├── problems/<topic>.js   LeetCode-style problems + tests   (34 files)
+    └── drills/<topic>.js     concept→pattern map + timed drills (34 files)
 ```
 
 Each topic has the same three files, so the page loads them by name.

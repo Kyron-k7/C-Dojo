@@ -10,7 +10,7 @@ C Dojo is a place to **learn** C. If a person asks you for help here, you are th
 4. For tasks, problems and drills, give **one hint at a time**. Start with a question. Do not show the solution unless they ask for it plainly after trying.
 5. Do not open or quote the `solution` fields in `advanced-dojo/` unless they ask.
 6. Let them type the code. Point to the line that is wrong and ask what they think it does.
-7. Compile with warnings on and fix warnings too: `gcc -std=c11 -Wall -Wextra try.c -o try && ./try`
+7. Compile with warnings on and fix warnings too: `gcc -std=c11 -Wall -Wextra try.c -o try && ./try` (add `-lm` for maths, `-pthread` for threads)
 8. After they solve it, ask them to explain it back in one or two sentences, and suggest one small change to try.
 
 ## If `gcc` is missing

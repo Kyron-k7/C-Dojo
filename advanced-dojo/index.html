@@ -272,7 +272,7 @@ const CURRICULUM = [
     ["vars", "Variables and Types"], ["arrays", "Arrays"], ["multiarr", "Multidimensional Arrays"], ["cond", "Conditions"],
     ["strings", "Strings"], ["forloops", "For loops"], ["whileloops", "While loops"], ["functions", "Functions"], ["static", "Static"] ] },
   { track: "ai", title: "AI path", note: "Machine learning in C. Take it after Basics and Advanced.", topics: [
-    ["numbers", "Vectors and matrices"], ["neurons", "Teaching a network"], ["backprop", "Hidden layers"], ["autograd", "Autograd"] ] },
+    ["numbers", "Vectors and matrices"], ["neurons", "Teaching a network"], ["backprop", "Hidden layers"], ["autograd", "Autograd"], ["training", "Training well"], ["words", "Words as numbers"], ["nextletter", "Predicting the next letter"], ["attention", "Attention"], ["transformer", "The transformer block"], ["gpt", "Your own GPT"], ["speed", "Making it fast"], ["gpu", "GPU kernels and GPT-2"] ] },
 ];
 /* Levels group each track's topics, in order, by the skill they train: [name, focus, topic ids].
    A new topic must be listed here as well as in CURRICULUM, or it will not show on the home page. */
@@ -282,6 +282,14 @@ const LEVELS = {
     ["Neurons", "Guess, miss, nudge: how a machine learns, ending with a network that reads digits.", ["neurons"]],
     ["Backpropagation", "Pass the blame back through hidden neurons.", ["backprop"]],
     ["Autograd", "Keep a receipt of the calculation and get every slope for free.", ["autograd"]],
+    ["Training well", "Learn in batches, test on unseen data and save what was learned.", ["training"]],
+    ["Words as numbers", "Turn letters into numbers a network can learn from.", ["words"]],
+    ["Next letter", "Teach a model to guess what comes next, and let it write.", ["nextletter"]],
+    ["Attention", "Let each letter look back at the ones before it.", ["attention"]],
+    ["Transformer", "Put attention and neurons together into the block a GPT is made of.", ["transformer"]],
+    ["Your GPT", "Build, train and run your own tiny GPT in C.", ["gpt"]],
+    ["Speed", "Tiles, SIMD and threads: make the same maths run faster.", ["speed"]],
+    ["GPU and GPT-2", "Think in thousands of workers, then load bigger models.", ["gpu"]],
   ],
   basics: [
     ["Footwork", "Stand on solid ground: what your data is and how it sits in memory.", ["vars", "arrays", "multiarr"]],
