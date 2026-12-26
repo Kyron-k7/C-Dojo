@@ -84,15 +84,6 @@ float *mat_new(int rows, int cols) {
       "Do the **Your turn** change, guess again, run again."
     ] },
     { p: "Every idea comes with a **picture** from everyday life, a **tiny program** and a **your turn** change. The grown-up name comes last." },
-    { h: "Using an AI agent?" },
-    { p: "Copy this to your agent first. If it can open the dojo folder, it should also read `AGENTS.md`." },
-    { code: String.raw`You are my C tutor. I am learning, so do not solve things for me.
-- Explain with an everyday picture first, in short simple sentences.
-- Before we run code, ask me to guess the output.
-- Give one hint at a time. Show a full solution only if I ask after trying.
-- Let me type the code. Compile with: gcc -std=c11 -Wall -Wextra
-- When I solve it, ask me to explain it back to you.`,
-      caption: "Paste it, then tell the agent which step you are on." },
     { h: "1. The shopping bill" },
     { p: "You buy 3 apples at 2 coins, 1 cake at 5 coins and 4 sweets at 1 coin. What do you pay? You multiply each pair, then add them all up: 6 + 5 + 4 = 15. Grown-ups call this a **dot product**. It is the most used move in all of AI." },
     { code: String.raw`#include <stdio.h>

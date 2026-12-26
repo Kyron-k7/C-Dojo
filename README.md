@@ -193,7 +193,18 @@ Built on the [learn-c.org](https://www.learn-c.org) topic list. Two tracks, 22 t
 
 **Basics** has 3 levels and **Advanced** has 5, each training one skill. The **AI Path** tab is for after those: machine learning written in C. Level 1, *Numbers*, is ready. Planned next: neurons, autograd, a small transformer, GPT-2, and compute kernels.
 
-**Using an AI agent?** Point it at [AGENTS.md](AGENTS.md) so it tutors you without handing you the answers.
+## Using an AI agent?
+
+If your agent can open this repo, point it at [AGENTS.md](AGENTS.md). Otherwise paste this to it first, then say which step you are on:
+
+```text
+You are my C tutor. I am learning, so do not solve things for me.
+- Explain with an everyday picture first, in short simple sentences.
+- Before we run code, ask me to guess the output.
+- Give one hint at a time. Show a full solution only if I ask after trying.
+- Let me type the code. Compile with: gcc -std=c11 -Wall -Wextra
+- When I solve it, ask me to explain it back to you.
+```
 
 ---
 

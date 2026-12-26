@@ -587,8 +587,8 @@ function quizResult(S, run) {
     <div class="nav"><button class="btn ghost" type="button" data-act="review">Look back at answers</button><button class="btn" type="button" data-tab="lesson">Read the lesson ›</button></div>
     <div class="again"><h3>Go again</h3><div class="choices">
       <button class="choice" type="button" data-act="retake"><b>Retry the same quiz</b><span>The ${run.gen ? "set you just took" : "written set"}, answers hidden again. Good for checking the lesson stuck.</span></button>
-      <button class="choice fresh" type="button" data-act="newQuiz" ${genOff ? "disabled" : ""}><b>New quiz</b><span>${genOff ? "Needs Claude, which is off for this page."
-        : `Claude writes 7 fresh questions on the same ideas${missed ? `, re-testing the ${missed === 1 ? "one" : missed} you missed from new angles` : ", a step harder"}.`}</span></button>
+      ${window.claude?.use ? `<button class="choice fresh" type="button" data-act="newQuiz" ${genOff ? "disabled" : ""}><b>New quiz</b><span>${genOff ? "Needs Claude, which is off for this page."
+        : `Claude writes 7 fresh questions on the same ideas${missed ? `, re-testing the ${missed === 1 ? "one" : missed} you missed from new angles` : ", a step harder"}.`}</span></button>` : ""}
       ${run.gen ? `<button class="choice" type="button" data-act="original"><b>Back to the written quiz</b><span>The topic's original 7 questions.</span></button>` : ""}
     </div>${run.gen || s.genCount ? `<p class="muted" style="margin:10px 0 0">New sets are written by Claude and aren't compiler-checked like the written one. If an answer looks wrong, ask Sensei.</p>` : ""}</div></div>`;
 }
