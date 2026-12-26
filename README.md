@@ -199,8 +199,8 @@ The goal: start having never seen C, finish Basics and Advanced, then write your
 |---|---|---|
 | 1. Numbers | fast matrix multiply | ready |
 | 2. Neurons | a network that reads digits | ready |
-| 3. Backpropagation | a network with hidden layers | planned |
-| 4. Autograd | a small engine that finds its own gradients | planned |
+| 3. Backpropagation | a network with hidden layers | ready |
+| 4. Autograd | a small engine that finds its own gradients | ready |
 | 5. Training well | batches, loss curves, real handwritten digits | planned |
 | 6. Words as numbers | a tokenizer and embeddings | planned |
 | 7. Next letter | a model that writes letter by letter | planned |

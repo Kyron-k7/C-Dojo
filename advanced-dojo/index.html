@@ -272,7 +272,7 @@ const CURRICULUM = [
     ["vars", "Variables and Types"], ["arrays", "Arrays"], ["multiarr", "Multidimensional Arrays"], ["cond", "Conditions"],
     ["strings", "Strings"], ["forloops", "For loops"], ["whileloops", "While loops"], ["functions", "Functions"], ["static", "Static"] ] },
   { track: "ai", title: "AI path", note: "Machine learning in C. Take it after Basics and Advanced.", topics: [
-    ["numbers", "Vectors and matrices"], ["neurons", "Teaching a network"] ] },
+    ["numbers", "Vectors and matrices"], ["neurons", "Teaching a network"], ["backprop", "Hidden layers"], ["autograd", "Autograd"] ] },
 ];
 /* Levels group each track's topics, in order, by the skill they train: [name, focus, topic ids].
    A new topic must be listed here as well as in CURRICULUM, or it will not show on the home page. */
@@ -280,6 +280,8 @@ const LEVELS = {
   ai: [
     ["Numbers", "Floats, vectors and matrices: the arithmetic every model is made of.", ["numbers"]],
     ["Neurons", "Guess, miss, nudge: how a machine learns, ending with a network that reads digits.", ["neurons"]],
+    ["Backpropagation", "Pass the blame back through hidden neurons.", ["backprop"]],
+    ["Autograd", "Keep a receipt of the calculation and get every slope for free.", ["autograd"]],
   ],
   basics: [
     ["Footwork", "Stand on solid ground: what your data is and how it sits in memory.", ["vars", "arrays", "multiarr"]],
