@@ -1,22 +1,25 @@
+<div align="center">
+
+<img src="assets/logo.svg" width="96" alt="">
+
 # C Dojo
 
-```
-   ____   ____   ___      _
-  / ___| |  _ \ / _ \    | | ___
- | |     | | | | | | |_  | |/ _ \
- | |___  | |_| | |_| | |_| | (_) |
-  \____| |____/ \___/ \___/ \___/
+**Learn C from your first line to your own GPT.**
 
-   learn to READ C like a seasoned programmer
-   -------------------------------------------
-   5 minutes a day.  No frameworks.  Just you, a compiler, and a belt to earn.
-```
+Short exercises, real projects and patient explanations, for people who have never written a program
+and for people who want to get seriously good. No build step and nothing to install to start.
 
-Two small, self-contained browser trainers for C. No build step, no server, no dependencies.
-Open an `index.html` and start.
+![Language: C](https://img.shields.io/badge/language-C-d9503c?labelColor=1d1916)
+![Topics: 42](https://img.shields.io/badge/topics-42-e8dccb?labelColor=1d1916)
+![Modes: new or familiar](https://img.shields.io/badge/modes-new_%7C_familiar-e8a87c?labelColor=1d1916)
+![Runs in your browser](https://img.shields.io/badge/runs_in-your_browser-e8dccb?labelColor=1d1916)
 
-| Dojo | What it is | When to use it |
-|---|---|---|
+[Two ways in](#two-ways-in) · [Projects](#projects) · [Further reading](#further-reading) · [Running it](#running-it)
+
+</div>
+
+Open `index.html`, pick where you are starting from, and begin.
+---|---|---|
 | [`daily-dojo/`](daily-dojo/) | **Daily katas.** Five short code-reading drills a day, with spaced repetition. | Every day, as a warm-up. |
 | [`advanced-dojo/`](advanced-dojo/) | **Topic courses.** Quiz → lesson → problems → timed drills, for 22 C topics. | When you want depth on one topic. |
 
