@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Dojo · Library</title>
+<style>
+:root { color-scheme: light dark; }
+body { margin: 0; background-color: var(--bg); color: var(--ink); font: 16px/1.6 "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 22px 18px 50px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 18px; margin-top: 16px; }
+a { color: var(--accent); font-weight: 600; }
+.card p { margin: 10px 0; }
+</style>
+<link rel="stylesheet" href="../theme.css">
+</head>
+<body>
+<main class="wrap">
+  <h2>Library</h2>
+  <div class="card">
+    <h3>How to really learn this</h3>
+    <ol>
+      <li>Guess what a program will do <b>before</b> you run it. A wrong guess teaches the most.</li>
+      <li>Type the code yourself. Do not paste it.</li>
+      <li>When it breaks, read the first error slowly, then change one thing.</li>
+      <li>A day later, write it again without looking.</li>
+      <li>Explain it out loud to someone. Where you stumble is what to study next.</li>
+    </ol>
+  </div>
+  <div id="shelves"></div>
+</main>
+<script src="links.js"></script>
+<script>
+document.getElementById("shelves").innerHTML = SHELVES.map(([name, keys]) =>
+  `<div class="card"><h3>${name}</h3>` + keys.map(k => `<p>${readMore([k])}<br>${SOURCES[k][2]}</p>`).join("") + `</div>`).join("");
+</script>
+</body>
+</html>

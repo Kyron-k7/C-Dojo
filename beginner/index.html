@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Dojo · Practice</title>
+<style>
+:root { color-scheme: light dark; --good: #2d7a4a; --good-soft: #e2f1e4; --bad: #b8432e; --bad-soft: #f8e3df; --mono: "JetBrains Mono", Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --good: #6fbf8a; --good-soft: #17301f; --bad: #ef8a75; --bad-soft: #3a1d17; } }
+* { box-sizing: border-box; }
+body { margin: 0; background-color: var(--bg); color: var(--ink); font: 16px/1.55 "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 22px 18px 50px; }
+h2 { margin: 0 0 4px; }
+.muted { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-top: 16px; }
+.path { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 16px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.station, .opt, .line { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; text-align: left; }
+.station { padding: 14px; }
+.station b { display: block; }
+.station.done { border-color: var(--good); }
+.opt { display: block; width: 100%; padding: 10px 12px; margin-top: 8px; font-family: var(--mono); white-space: pre-wrap; }
+.line { display: block; width: 100%; padding: 4px 10px; margin-top: 4px; font: 14px/1.5 var(--mono); white-space: pre; overflow-x: auto; }
+pre { background: var(--code-bg); border-radius: 6px; padding: 12px; overflow-x: auto; font: 14px/1.55 var(--mono); }
+.right { border-color: var(--good) !important; background: var(--good-soft) !important; }
+.wrong { border-color: var(--bad) !important; background: var(--bad-soft) !important; }
+.btn { border: 0; border-radius: 5px; padding: 9px 18px; background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.link { border: 0; background: none; color: var(--accent); padding: 0; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+code { font-family: var(--mono); font-size: .92em; }
+</style>
+<link rel="stylesheet" href="../theme.css">
+</head>
+<body>
+<main class="wrap" id="main" aria-live="polite"></main>
+<script src="exercises.js"></script>
+<script>
+const LS = "c-dojo-beginner";
+let done = {};
+try { done = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) {}
+const keep = () => { try { localStorage.setItem(LS, JSON.stringify(done)); } catch (e) {} };
+
+const main = document.getElementById("main");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const ASK = { guess: "What will it show?", fill: "Which piece is missing?", order: "Tap the lines in the right order.", bug: "One line is broken. Tap it." };
+
+let st = null, i = 0, answer = null, picked = [], pool = [], misses = 0;
+/* A wrong answer gets a way to think, not just "no". */
+const HINT = {
+  guess: "Be the computer. Put your finger on the first line inside main and follow it, one line at a time. Note what each box holds.",
+  fill: "Read the line aloud with each choice in the gap. Which one says what you mean?",
+  order: "A program has a frame: the include line, main, the opening brace, your orders, return, the closing brace. Build the frame first.",
+  bug: "Compare what the program should show with what each line really asks for. Look closely at small marks."
+};
+const shuffle = a => { for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+
+function home() {
+  st = null;
+  main.innerHTML = `<h2>Practice hall</h2><p class="muted">Welcome. Nobody is born knowing this, and there is no clock here. Go in order, a few minutes at a time. A wrong answer costs nothing.</p><div class="path">` +
+    STATIONS.map((s, n) => { const c = Object.keys(done[s.id] || {}).length;
+      return `<button class="station ${c === s.ex.length ? "done" : ""}" type="button" data-st="${n}"><b>${n + 1}. ${esc(s.name)}</b><span class="muted">${c} of ${s.ex.length} solved</span></button>`; }).join("") + `</div>`;
+}
+function start(n) { st = STATIONS[n]; const first = st.ex.findIndex((_, k) => !done[st.id]?.[k]); load(first < 0 ? 0 : first); }
+function load(k) {
+  i = k; answer = null; picked = []; misses = 0;
+  const e = st.ex[i];
+  if (e.t === "order") { pool = shuffle(e.lines.map((_, j) => j)); }
+  draw();
+}
+function solved() { (done[st.id] = done[st.id] || {})[i] = 1; keep(); }
+
+function draw() {
+  const e = st.ex[i];
+  let body = "", right = null;
+  if (e.t === "guess" || e.t === "fill") {
+    if (answer !== null) right = answer === e.a;
+    body = `<pre>${esc(e.code)}</pre>` + e.opts.map((o, k) =>
+      `<button class="opt ${answer === k ? (right ? "right" : "wrong") : ""}" type="button" data-opt="${k}">${esc(o === " " ? "(a space)" : o)}</button>`).join("");
+  } else if (e.t === "bug") {
+    if (answer !== null) right = answer === e.a;
+    body = e.lines.map((l, k) => `<button class="line ${answer === k ? (right ? "right" : "wrong") : ""}" type="button" data-opt="${k}">${esc(l) || " "}</button>`).join("") +
+      (right ? `<p>Fixed line:</p><pre>${esc(e.fix.trim())}</pre>` : "");
+  } else {
+    const full = picked.length === e.lines.length;
+    if (full) right = picked.every((j, k) => e.lines[j] === e.lines[k]);
+    body = `<p class="muted">Your program</p>` + (picked.map(j => `<div class="line ${full ? (right ? "right" : "wrong") : ""}">${esc(e.lines[j]) || " "}</div>`).join("") || `<p class="muted">Nothing yet.</p>`) +
+      `<p class="muted">Lines to use</p>` + pool.filter(j => !picked.includes(j)).map(j => `<button class="line" type="button" data-line="${j}">${esc(e.lines[j]) || "(empty line)"}</button>`).join("") +
+      `<div class="row"><button class="link" type="button" data-do="reset">Start this one again</button></div>`;
+  }
+  if (right) solved();
+  const last = i === st.ex.length - 1;
+  main.innerHTML = `<button class="link" type="button" data-do="home">‹ All stops</button>
+    <h2>${esc(st.name)}</h2><p>${md(st.idea)}</p>
+    <div class="card"><p class="muted">${i + 1} of ${st.ex.length}</p><h3>${ASK[e.t]}</h3>
+    ${e.t === "order" || e.t === "fill" || e.t === "bug" ? `<p>It should show:</p><pre>${esc(e.out)}</pre>` : ""}${body}
+    ${right === true ? `<p><b>Yes!</b> ${md(e.why)}</p>` : right === false ? `<p><b>Not yet, and that is fine.</b> This is the moment you learn something. ${HINT[e.t]}</p>${misses > 1 ? `<p class="muted">Still stuck? It happens to everyone. Press Skip and come back tomorrow with fresh eyes.</p>` : ""}` : ""}
+    <div class="row">${i ? `<button class="link" type="button" data-do="back">‹ Back</button>` : ""}
+    ${right ? `<button class="btn" type="button" data-do="${last ? "finish" : "next"}">${last ? "Finish this stop" : "Next ›"}</button>` : `<button class="link" type="button" data-do="${last ? "finish" : "next"}">Skip</button>`}</div></div>`;
+}
+function finish() {
+  const n = STATIONS.indexOf(st), all = st.ex.every((_, k) => done[st.id]?.[k]);
+  main.innerHTML = `<div class="card"><h2>${all ? "Stop cleared!" : "End of the stop"}</h2>
+    <p>${all ? "You solved every one." : "You skipped some. You can come back for them."}</p>
+    <p class="muted">Ready to type it on your own computer? The lessons show you how.</p>
+    <div class="row">${n + 1 < STATIONS.length ? `<button class="btn" type="button" data-st="${n + 1}">Next stop ›</button>` : ""}
+    <button class="link" type="button" data-do="write" data-topic="${st.topic}">Write code for real ›</button>
+    <button class="link" type="button" data-do="home">All stops</button></div></div>`;
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.st != null) start(+d.st);
+  else if (d.opt != null) { answer = +d.opt; if (answer !== st.ex[i].a) misses++; draw(); }
+  else if (d.line != null) { picked.push(+d.line); draw(); }
+  else if (d.do === "reset") { picked = []; draw(); }
+  else if (d.do === "home") home();
+  else if (d.do === "next") load(i + 1);
+  else if (d.do === "back") load(i - 1);
+  else if (d.do === "finish") finish();
+  else if (d.do === "write") {
+    if (parent !== window) parent.postMessage({ dojoLesson: d.topic }, location.origin);
+    else location.href = "../advanced-dojo/index.html#" + d.topic;
+  }
+});
+home();
+</script>
+</body>
+</html>

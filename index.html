@@ -30,6 +30,13 @@ body { display: flex; flex-direction: column; background: var(--bg); color: var(
 .tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
 iframe[hidden] { display: none; }
+.tabs[hidden], .tabs button[hidden], .switchmode[hidden], .choose[hidden] { display: none; }
+.switchmode { border: 1px solid var(--line); background: none; color: var(--muted); border-radius: 6px; padding: 6px 12px; font: 500 .85rem var(--body); cursor: pointer; }
+.choose { margin: auto; padding: 24px; max-width: 720px; text-align: center; }
+.choose .paths { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.choose button { flex: 1 1 260px; text-align: left; padding: 22px; border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 6px; background: var(--surface); color: var(--ink); font: 400 .95rem var(--body); cursor: pointer; }
+.choose button b { display: block; font-size: 1.25rem; margin-bottom: 6px; }
+.choose button:hover, .choose button:focus-visible { outline: 2px solid var(--accent); }
 </style>
 <link rel="stylesheet" href="theme.css">
 </head>
@@ -37,64 +44,114 @@ iframe[hidden] { display: none; }
 <header class="bar">
   <div style="display:flex;align-items:center;gap:14px"><span class="seal" aria-hidden="true">C</span><h1 class="brand">C Dojo<small>Train the blade: read C like a seasoned programmer.</small></h1></div>
   <nav class="tabs" role="tablist" aria-label="C Dojo sections">
-    <button type="button" role="tab" data-tab="basics">Basics<small>fundamentals</small></button>
-    <button type="button" role="tab" data-tab="advanced">Advanced<small>techniques</small></button>
-    <button type="button" role="tab" data-tab="daily">Daily Tasks<small>5 katas</small></button>
-    <button type="button" role="tab" data-tab="ai">AI Path<small>machine learning in C</small></button>
+    <button type="button" role="tab" data-tab="practice" data-for="new">Practice<small>learn by doing</small></button>
+    <button type="button" role="tab" data-tab="lessons" data-for="new">Lessons<small>write real programs</small></button>
+    <button type="button" role="tab" data-tab="builds" data-for="new">Projects<small>make something</small></button>
+    <button type="button" role="tab" data-tab="shelf" data-for="new">Library<small>read more</small></button>
+    <button type="button" role="tab" data-tab="basics" data-for="familiar">Basics<small>fundamentals</small></button>
+    <button type="button" role="tab" data-tab="advanced" data-for="familiar">Advanced<small>techniques</small></button>
+    <button type="button" role="tab" data-tab="daily" data-for="familiar">Daily Tasks<small>5 katas</small></button>
+    <button type="button" role="tab" data-tab="projects" data-for="familiar">Projects<small>build real things</small></button>
+    <button type="button" role="tab" data-tab="ai" data-for="familiar">AI Path<small>machine learning in C</small></button>
+    <button type="button" role="tab" data-tab="library" data-for="familiar">Library<small>read more</small></button>
   </nav>
+  <button type="button" class="switchmode" id="change"></button>
 </header>
 
+<section class="choose" id="choose" hidden>
+  <h2>Where are you starting from?</h2>
+  <p>Pick one. You can switch at any time.</p>
+  <div class="paths">
+    <button type="button" data-mode="new"><b>I am new to C</b><span>Never written a program? Play short exercises, write your first programs, then make small projects.</span></button>
+    <button type="button" data-mode="familiar"><b>I know some C</b><span>Go to the courses, the daily katas and the AI path.</span></button>
+  </div>
+</section>
+
+<iframe id="practice" title="Practice" hidden></iframe>
+<iframe id="projects" title="Projects" hidden></iframe>
+<iframe id="builds" title="Projects" hidden></iframe>
+<iframe id="library" title="Library" hidden></iframe>
 <iframe id="daily" title="Daily katas" hidden></iframe>
 <iframe id="learn" title="Topic courses" hidden></iframe>
-
 <script>
-/* One shell, two engines. Daily is the kata deck; Basics and Advanced are the two tracks of the topic courses.
-   Both pages are opened with ?embed=1, which hides their own title bar and track switch. They are same-origin,
-   so each keeps its own progress in this browser's localStorage. */
+/* One shell. A first choice picks the mode; each mode has its own tabs. Pages are opened with ?embed=1. */
+const COURSE = "advanced-dojo/index.html?embed=1";
 const TABS = {
-  daily:    { frame: "daily", src: "daily-dojo/index.html?embed=1" },
-  basics:   { frame: "learn", src: "advanced-dojo/index.html?embed=1", track: "basics" },
-  advanced: { frame: "learn", src: "advanced-dojo/index.html?embed=1", track: "advanced" },
-  ai:       { frame: "learn", src: "advanced-dojo/index.html?embed=1", track: "ai" },
+  practice: { mode: "new",      frame: "practice", src: "beginner/index.html" },
+  lessons:  { mode: "new",      frame: "learn",    src: COURSE, track: "basics" },
+  builds:   { mode: "new",      frame: "builds",   src: "projects/index.html?for=new" },
+  shelf:    { mode: "new",      frame: "library",  src: "library/index.html" },
+  library:  { mode: "familiar", frame: "library",  src: "library/index.html" },
+  basics:   { mode: "familiar", frame: "learn",    src: COURSE, track: "basics" },
+  advanced: { mode: "familiar", frame: "learn",    src: COURSE, track: "advanced" },
+  projects: { mode: "familiar", frame: "projects", src: "projects/index.html" },
+  daily:    { mode: "familiar", frame: "daily",    src: "daily-dojo/index.html?embed=1" },
+  ai:       { mode: "familiar", frame: "learn",    src: COURSE, track: "ai" },
 };
-const TRACK_LS = "c-adv-dojo-track";     // the topic-course page reads this key to pick its track on load
-const TAB_LS = "c-dojo-shell-tab";
-const frames = { daily: document.getElementById("daily"), learn: document.getElementById("learn") };
+const FIRST = { new: "practice", familiar: "basics" };
+const TRACK_LS = "c-adv-dojo-track", MODE_LS = "c-dojo-mode", TAB_LS = "c-dojo-shell-tab";
+const frames = { practice: document.getElementById("practice"), daily: document.getElementById("daily"), library: document.getElementById("library"), builds: document.getElementById("builds"), projects: document.getElementById("projects"), learn: document.getElementById("learn") };
 const buttons = [...document.querySelectorAll("[data-tab]")];
+const choose = document.getElementById("choose"), change = document.getElementById("change"), tabs = document.querySelector(".tabs");
 
 function saved(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+let mode = saved(MODE_LS);
 
+function chooser() {
+  choose.hidden = false; tabs.hidden = true; change.hidden = true;
+  for (const k in frames) frames[k].hidden = true;
+  history.replaceState(null, "", location.pathname);
+  document.title = "C Dojo";
+}
+function setMode(m) {
+  if (m !== mode) {                       // the course page lists different topics in each mode
+    frames.learn.removeAttribute("src"); frames.learn.dataset.loaded = "";
+  }
+  mode = m; save(MODE_LS, m);
+}
 function show(name) {
-  const t = TABS[name] || TABS.daily;
-  name = TABS[name] ? name : "daily";
-  const f = frames[t.frame];
+  if (!TABS[name]) return chooser();
+  const t = TABS[name], f = frames[t.frame];
+  setMode(t.mode);
+  choose.hidden = true; tabs.hidden = false; change.hidden = false;
+  change.textContent = t.mode === "new" ? "I know some C" : "I am new to C";
+  buttons.forEach(b => b.hidden = b.dataset.for !== t.mode);
 
   if (t.track) {
-    const loaded = f.dataset.loaded === "1";
-    if (!loaded) save(TRACK_LS, t.track);                  // set before the page first loads
+    if (f.dataset.loaded !== "1") save(TRACK_LS, t.track);   // read by the course page as it loads
     else {
-      try {                                                 // already running: switch track and go to its home
+      try {
         const w = f.contentWindow;
         if (w.eval("homeTrack") !== t.track) { w.setTrack(t.track); w.open(null); }
-      } catch (e) { save(TRACK_LS, t.track); f.src = f.src; }
+      } catch (e) { save(TRACK_LS, t.track); f.src = t.src; }
     }
   }
   if (!f.getAttribute("src")) {
     f.addEventListener("load", () => { f.dataset.loaded = "1"; }, { once: true });
     f.src = t.src;
   }
-
   for (const k in frames) frames[k].hidden = frames[k] !== f;
   buttons.forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   save(TAB_LS, name);
   if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
-  document.title = "C Dojo · " + (name === "ai" ? "AI Path" : name[0].toUpperCase() + name.slice(1));
+  document.title = "C Dojo · " + f.title;
 }
 
 buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
+document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => show(FIRST[b.dataset.mode])));
+change.addEventListener("click", () => show(FIRST[mode === "new" ? "familiar" : "new"]));
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
-show(location.hash.slice(1) || saved(TAB_LS) || "basics");
+window.addEventListener("message", e => {       // "Write code for real" in Practice
+  if (e.origin !== location.origin || !e.data || typeof e.data.dojoLesson !== "string") return;
+  const id = e.data.dojoLesson.replace(/[^a-z]/g, ""), f = frames.learn;
+  show("lessons");
+  const go = () => setTimeout(() => { try { f.contentWindow.open(id, "lesson"); } catch (x) {} }, 600);
+  if (f.dataset.loaded === "1") go(); else f.addEventListener("load", go, { once: true });
+});
+
+const from = location.hash.slice(1) || saved(TAB_LS);
+if (!mode) chooser(); else show(TABS[from] && TABS[from].mode === mode ? from : FIRST[mode]);
 </script>
 </body>
 </html>

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Dojo · Projects</title>
+<style>
+:root { color-scheme: light dark; --mono: "JetBrains Mono", Consolas, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; background-color: var(--bg); color: var(--ink); font: 16px/1.55 "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
+.wrap { max-width: 780px; margin: 0 auto; padding: 22px 18px 50px; }
+h2, h3 { margin: 0; }
+.muted { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-top: 14px; }
+.card.locked { opacity: .55; }
+.card.cleared { border-left: 5px solid var(--accent); }
+.head { display: flex; gap: 14px; align-items: center; }
+.rank { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 1.2rem; }
+.head button { margin-left: auto; }
+button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: none; color: var(--ink); border-radius: 5px; padding: 6px 12px; }
+label { display: flex; gap: 10px; margin-top: 10px; align-items: flex-start; }
+input { margin-top: 5px; }
+progress { width: 100%; height: 10px; accent-color: var(--accent); }
+pre { background: var(--code-bg); border-radius: 6px; padding: 12px; overflow-x: auto; font: 13px/1.5 var(--mono); }
+code { font-family: var(--mono); font-size: .92em; }
+</style>
+<link rel="stylesheet" href="../theme.css">
+</head>
+<body>
+<main class="wrap" id="main"></main>
+<script src="../library/links.js"></script>
+<script>
+const MESS = `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct item { char *name; int qty; };
+static struct item *items;
+static int n, cap = 2;
+
+static void add(const char *name, int qty)
+{
+    if (n > cap) {
+        cap *= 2;
+        items = realloc(items, cap * sizeof *items);
+    }
+    items[n].name = malloc(strlen(name));
+    strcpy(items[n].name, name);
+    items[n].qty = qty;
+    n++;
+}
+
+static int find(const char *name)
+{
+    for (int i = 0; i <= n; i++)
+        if (items[i].name == name)
+            return i;
+    return -1;
+}
+
+static void drop(int i)
+{
+    free(items[i].name);
+    for (; i < n; i++)
+        items[i] = items[i + 1];
+    n--;
+}
+
+int main(void)
+{
+    items = malloc(cap * sizeof *items);
+    add("rope", 2);
+    add("lamp", 1);
+    add("map", 5);
+    add("salt", 3);
+
+    char wanted[] = "lamp";
+    int at = find(wanted);
+    if (at >= 0)
+        drop(at);
+
+    int total;
+    for (int i = 0; i < n; i++) {
+        printf("%s x%d\\n", items[i].name, items[i].qty);
+        total += items[i].qty;
+    }
+    printf("total %d\\n", total);
+    return 0;
+}`;
+
+const RANKS = [
+  { name: "Word counter", read: "beej,ref", skill: "files and command line arguments", story: "Rebuild a tool that is on every Linux machine: `wc`.", stages: [
+    "Count the lines of a file given on the command line.",
+    "Also count words and bytes, and match `wc yourfile` exactly.",
+    "Accept several files and print a total line.",
+    "Read standard input when no file is given. A missing file prints a clear message and does not crash." ] },
+  { name: "Your own list library", read: "make,modern", skill: "several files, Makefile, memory", story: "Write a growable array that another program can use.", stages: [
+    "`vec.h`, `vec.c` and `main.c`: create, push, get and free.",
+    "Add insert, remove and sort, each refusing a bad position.",
+    "Write a `Makefile` with a `test` target full of `assert` checks.",
+    "A million pushes run clean under `-fsanitize=address,undefined`." ] },
+  { name: "The inherited mess", read: "gdb,godbolt", skill: "reading and fixing other people's code", story: "Someone left you this program. It should remove the lamp, list the rest and print `total 10`. It does not. Save it as `mess.c`.", code: MESS, stages: [
+    "Read it all and write down what each function is meant to do, before changing anything.",
+    "Build with `gcc -g -Wall -Wextra -fsanitize=address,undefined mess.c -o mess` and explain the first report.",
+    "Fix every bug until it prints the right list and `total 10` with no reports.",
+    "Add a fifth and a ninth item and show it still works. Free everything at the end." ] },
+  { name: "Key and value store", read: "modern,exer", skill: "hash tables and saving data", story: "A small memory that remembers things between runs.", stages: [
+    "A hash table with `set`, `get` and `del` for text keys.",
+    "A prompt that reads those commands until `quit`, surviving any line you type.",
+    "Save to a file on exit and load it on start.",
+    "Grow the table when it fills. Time 100,000 inserts before and after." ] },
+  { name: "Your own malloc", read: "ostep", skill: "how memory really works", story: "Manage one big array of bytes and hand out pieces of it.", stages: [
+    "`my_alloc` gives out aligned blocks from a fixed array.",
+    "`my_free` returns a block, and a later request reuses it.",
+    "Split large free blocks and join neighbouring ones.",
+    "A test makes 10,000 random requests, fills each block with a pattern and checks none were damaged." ] },
+  { name: "Tiny shell", read: "ostep,shell", skill: "processes on Linux", story: "Build the thing you type commands into.", stages: [
+    "Read a line, run the program with `fork` and `execvp`, wait for it.",
+    "Add `cd` and `exit`, and report commands that do not exist.",
+    "Support `>` and `<` to send output and input to files.",
+    "Support one pipe, such as `ls | wc -l`." ] },
+  { name: "Chat server", read: "net", skill: "networks and many users at once", story: "Let several terminals talk to each other. Test with `nc 127.0.0.1 9000`.", stages: [
+    "A server that accepts one connection and echoes what it receives.",
+    "Serve many connections with `poll` or one thread per user.",
+    "Every message reaches everyone else, with a name in front.",
+    "Users leaving, very long lines and half-sent lines never crash it." ] },
+  { name: "Final trial", read: "interp,byox", skill: "designing something large on your own", story: "Choose one: a small database, an interpreter for a tiny language, or a game in the terminal. No steps are given beyond these.", stages: [
+    "Write one page: what it does, the files you will have, and what you will leave out.",
+    "Build the smallest version that works from end to end.",
+    "Grow it past 1,000 lines with tests, and keep it clean under the sanitizers.",
+    "Give it to someone else to use, fix what breaks, and write the README." ] }
+];
+
+/* Beginners get their own gentler builds, with separate progress. */
+const STARTERS = [
+  { name: "My name card", read: "beej", skill: "printing and variables", story: "Print a card about yourself, drawn with characters.", stages: [
+    "Print your name inside a box made of `*`.",
+    "Keep your age and favourite number in variables and print them on the card.",
+    "Ask for the name with `fgets` and put it on the card.",
+    "Keep the right edge of the box straight for short and long names." ] },
+  { name: "Times table printer", read: "beej", skill: "loops", story: "Make the chart that hangs on a classroom wall.", stages: [
+    "Print the 7 times table from 1 to 10.",
+    "Let the user choose which table.",
+    "Print all tables from 1 to 10 as one neat grid.",
+    "Refuse numbers below 1 or above 20 with a friendly message." ] },
+  { name: "Pocket calculator", read: "beej,ref", skill: "input and choices", story: "Two numbers, one sign, one answer.", stages: [
+    "Read two numbers and print their sum.",
+    "Read a sign too, and handle `+ - * /`.",
+    "Never divide by zero. Say why instead.",
+    "Keep going until the user types `q`." ] },
+  { name: "Quiz master", read: "beej,exer", skill: "arrays and words", story: "Your program asks the questions for once.", stages: [
+    "Ask one question and say if the answer is right.",
+    "Store five questions and answers in arrays and ask them all.",
+    "Keep a score and print it at the end.",
+    "Ask the missed questions again until each one is right." ] },
+  { name: "Noughts and crosses", read: "beej,exer", skill: "grids and functions", story: "A game for two players on one keyboard.", stages: [
+    "Keep a 3 by 3 grid and write a function that draws it.",
+    "Let players take turns and refuse a square that is taken.",
+    "Notice a win on any row, column or diagonal.",
+    "Notice a draw, and offer another game." ] },
+  { name: "Cave adventure", read: "cs50,byox", skill: "everything so far", story: "A story where the player types what to do.", stages: [
+    "Draw a map of at least five rooms on paper.",
+    "Move between rooms by typing `north`, `south`, `east` or `west`.",
+    "Add an item to pick up that opens one locked door.",
+    "Add a way to win, a way to lose, and let a friend play it." ] }
+];
+const NEW = /[?&]for=new/.test(location.search);
+const LIST = NEW ? STARTERS : RANKS;
+const LS = NEW ? "c-dojo-starter-projects" : "c-dojo-projects";
+let got = {}, peek = {};
+try { got = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) {}
+const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+/* A teacher's word before each build. */
+const NOTES = NEW ? [
+  "Start tiny: get one line of the box to print. Then another.",
+  "Do one table by hand on paper first. Your loop is doing what your hand did.",
+  "Try to break your own calculator. Type letters. See what happens, then be kind to the next person.",
+  "Write questions about something you love. You will enjoy testing it far more.",
+  "Draw the grid on paper and number the squares before you write any code.",
+  "This one is yours. Put your own places and your own jokes in it."
+] : [
+  "Run the real `wc` beside yours. When they disagree, the difference is your teacher.",
+  "Before writing a line, decide who frees each piece of memory.",
+  "Resist rewriting it. Reading patiently is the skill you are here for.",
+  "Draw the table and its chains on paper. If you cannot draw it, you cannot debug it yet.",
+  "Expect crashes. Every one is memory telling you exactly what you misunderstood.",
+  "Get one plain command running before you think about pipes.",
+  "Test with two terminals, then five. Trouble shows up with company.",
+  "Pick the one you would still want to work on in a month."
+];
+const count = r => LIST[r].stages.filter((_, s) => got[r + "." + s]).length;
+
+function draw() {
+  const done = LIST.reduce((a, _, r) => a + count(r), 0), all = LIST.length * 4;
+  const cleared = LIST.filter((_, r) => count(r) === 4).length;
+  document.getElementById("main").innerHTML =
+    `<h2>Projects</h2><p class="muted">${NEW ? "Small things you can show a friend. Type them yourself, one stage at a time." : "Real builds, small to large. No solutions are given."} Clear a rank to open the next.</p>
+     <p><b>${cleared} of ${LIST.length} ranks cleared</b></p><progress max="${all}" value="${done}"></progress>` +
+    LIST.map((p, r) => {
+      const locked = r > 0 && count(r - 1) < 4 && !peek[r] && !count(r);
+      return `<section class="card ${locked ? "locked" : ""} ${count(r) === 4 ? "cleared" : ""}">
+        <div class="head"><span class="rank">${r + 1}</span><div><h3>${esc(p.name)}</h3><span class="muted">${esc(p.skill)} · ${count(r)}/4</span></div>
+        ${locked ? `<button type="button" data-peek="${r}">Open anyway</button>` : ""}</div>` +
+        (locked ? "" : `<p>${md(p.story)}</p><p class="muted"><i>${md(NOTES[r])}</i></p>${p.code ? `<pre>${esc(p.code)}</pre>` : ""}` +
+          p.stages.map((s, i) => `<label><input type="checkbox" data-k="${r}.${i}" ${got[r + "." + i] ? "checked" : ""}><span>${md(s)}</span></label>`).join("") + `<p class="muted">Read more: ${readMore(p.read.split(","))}</p>`) + `</section>`;
+    }).join("");
+}
+document.addEventListener("change", e => {
+  const k = e.target.dataset.k; if (!k) return;
+  if (e.target.checked) got[k] = 1; else delete got[k];
+  try { localStorage.setItem(LS, JSON.stringify(got)); } catch (x) {}
+  draw();
+});
+document.addEventListener("click", e => { const r = e.target.dataset.peek; if (r != null) { peek[r] = 1; draw(); } });
+draw();
+</script>
+</body>
+</html>

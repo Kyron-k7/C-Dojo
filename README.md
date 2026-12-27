@@ -225,6 +225,30 @@ You are my C tutor. I am learning, so do not solve things for me.
 
 ---
 
+## Two ways in
+
+Opening `index.html` asks where you are starting from. You can switch at any time.
+
+| | I am new to C | I know some C |
+|---|---|---|
+| Tabs | Practice, Lessons, Projects (6 gentle builds), Library | Basics, Advanced, Daily Tasks, Projects, AI Path, Library |
+| Exercises | 45 short ones checked in the page: guess, fill the gap, order the lines, find the bug | courses you compile with gcc |
+| First Steps level | included | skipped |
+
+---
+
+## Projects
+
+Eight ranked builds, from a word counter to a chat server and a final project of your own. Each has four stages and no solution.
+
+---
+
+## Further reading
+
+Each lesson and project links to free material, and the Library tab lists it all.
+
+---
+
 ## Running it
 
 Everything is static HTML and JavaScript. Start at `index.html`: one **C Dojo** page with three tabs. **Basics** and **Advanced** are the two tracks of the topic courses, and **Daily Tasks** is the five-katas-a-day habit. Daily and the courses keep separate XP and streaks.

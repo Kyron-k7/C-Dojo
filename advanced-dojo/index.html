@@ -241,6 +241,7 @@ footer { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 8px 18px; color:
   <footer><span id="sync">Progress is kept in this browser until sync connects.</span><div id="resetBox"></div></footer>
 </div>
 
+<script src="../library/links.js"></script>
 <script>
 /* ============================================================
    Registry. Each topic file in sections/ calls Dojo.section({...});
@@ -306,6 +307,13 @@ const LEVELS = {
     ["The Scroll", "Write it down so it survives: files, binary records and errors.", ["fileio"]],
   ],
 };
+/* People who say they know some C skip the First Steps level. */
+try {
+  if (localStorage.getItem("c-dojo-mode") === "familiar" && /[?&]embed=1/.test(location.search)) {
+    const basics = CURRICULUM.find(t => t.track === "basics"), skip = LEVELS.basics.shift()[2];
+    basics.topics = basics.topics.filter(x => !skip.includes(x[0]));
+  }
+} catch (e) {}
 const trackOf = id => CURRICULUM.find(t => t.topics.some(x => x[0] === id));
 const readyIn = t => t.topics.map(x => x[0]).filter(id => Dojo.sections[id]);
 
@@ -614,7 +622,7 @@ Dojo.tabs.push({
     const missed = run ? Q.map((q, j) => ({ q, j })).filter(x => run.answers[x.j] !== x.q.a) : [];
     const recap = !run ? `<div class="note watch"><span class="nl">Tip</span><p>Take the quiz first. The lesson then answers your own mistakes, which sticks better than reading cold.</p></div>`
       : missed.length ? `<div class="recap"><h3>You missed ${missed.length === 1 ? "one question" : missed.length + " questions"}. Here's why.</h3><ul>${missed.map(x => `<li><b>Q${x.j + 1}:</b> ${md(x.q.why)}</li>`).join("")}</ul></div>` : "";
-    return `<div class="lesson">${recap}${S.lesson.map(renderBlock).join("")}${drillSection(S)}
+    return `<div class="lesson">${recap}${S.lesson.map(renderBlock).join("")}<p class="muted">Curious for more? ${readMore(READ[S.id] || READ_DEFAULT)}</p>${drillSection(S)}
       <div class="nav"><span class="muted">${s.lessonRead ? "Marked as read." : `+${XP.lesson} XP when you mark it read`}</span>
       ${s.lessonRead ? `<button class="btn" type="button" data-tab="task">On to the task ›</button>` : `<button class="btn" type="button" data-act="read">I've read it · go to the task ›</button>`}</div></div>`;
   },
