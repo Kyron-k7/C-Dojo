@@ -9,10 +9,10 @@
 Short exercises, real projects and patient explanations, for people who have never written a program
 and for people who want to get seriously good. No build step and nothing to install to start.
 
-![Language: C](https://img.shields.io/badge/language-C-d9503c?labelColor=1d1916)
-![Topics: 42](https://img.shields.io/badge/topics-42-e8dccb?labelColor=1d1916)
-![Modes: new or familiar](https://img.shields.io/badge/modes-new_%7C_familiar-e8a87c?labelColor=1d1916)
-![Runs in your browser](https://img.shields.io/badge/runs_in-your_browser-e8dccb?labelColor=1d1916)
+![Language: C](https://img.shields.io/badge/language-C-ffb627?labelColor=2a1a3e)
+![Topics: 42](https://img.shields.io/badge/topics-42-9ff0d0?labelColor=2a1a3e)
+![Modes: new or familiar](https://img.shields.io/badge/modes-new_%7C_familiar-c9b6ff?labelColor=2a1a3e)
+![Runs in your browser](https://img.shields.io/badge/runs_in-your_browser-9ff0d0?labelColor=2a1a3e)
 
 [Two ways in](#two-ways-in) · [Projects](#projects) · [Further reading](#further-reading) · [Running it](#running-it)
 
