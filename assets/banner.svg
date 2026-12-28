@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="240" viewBox="0 0 880 240" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="C Dojo, one step at a time, from hello to GPT">
+  <rect width="880" height="240" rx="16" fill="#0b1020"/>
+  <text x="40" y="72" font-size="56" font-weight="700" fill="#ffffff">C Dojo</text>
+  <text x="42" y="104" font-size="20" fill="#9fb4ff">one step at a time</text>
+  <rect x="40" y="198" width="106" height="30" rx="6" fill="#2ec4b6"/><text x="93" y="219" font-size="16" font-weight="600" text-anchor="middle" fill="#0b1020">hello</text>
+  <rect x="154" y="176" width="106" height="52" rx="6" fill="#3fb3c9"/><text x="207" y="219" font-size="16" font-weight="600" text-anchor="middle" fill="#0b1020">loops</text>
+  <rect x="268" y="154" width="106" height="74" rx="6" fill="#5a9bdc"/><text x="321" y="219" font-size="16" font-weight="600" text-anchor="middle" fill="#0b1020">arrays</text>
+  <rect x="382" y="132" width="106" height="96" rx="6" fill="#7b83e6"/><text x="435" y="219" font-size="16" font-weight="600" text-anchor="middle" fill="#0b1020">pointers</text>
+  <rect x="496" y="110" width="106" height="118" rx="6" fill="#a56ddb"/><text x="549" y="219" font-size="16" font-weight="600" text-anchor="middle" fill="#0b1020">projects</text>
+  <rect x="610" y="88" width="106" height="140" rx="6" fill="#d95fb4"/><text x="663" y="219" font-size="16" font-weight="600" text-anchor="middle" fill="#0b1020">neurons</text>
+  <rect x="724" y="66" width="106" height="162" rx="6" fill="#ff5d73"/><text x="777" y="219" font-size="16" font-weight="600" text-anchor="middle" fill="#0b1020">GPT</text>
+</svg>

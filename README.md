@@ -1,18 +1,16 @@
 <div align="center">
 
-<img src="assets/logo.svg" width="96" alt="">
-
-# C Dojo
+<img src="assets/banner.svg" width="100%" alt="C Dojo, one step at a time, from hello to GPT">
 
 **Learn C from your first line to your own GPT.**
 
 Short exercises, real projects and patient explanations, for people who have never written a program
 and for people who want to get seriously good. No build step and nothing to install to start.
 
-![Language: C](https://img.shields.io/badge/language-C-ffb627?labelColor=2a1a3e)
-![Topics: 42](https://img.shields.io/badge/topics-42-9ff0d0?labelColor=2a1a3e)
-![Modes: new or familiar](https://img.shields.io/badge/modes-new_%7C_familiar-c9b6ff?labelColor=2a1a3e)
-![Runs in your browser](https://img.shields.io/badge/runs_in-your_browser-9ff0d0?labelColor=2a1a3e)
+![Language: C](https://img.shields.io/badge/language-C-ffb627?labelColor=0b1020)
+![Topics: 42](https://img.shields.io/badge/topics-42-9ff0d0?labelColor=0b1020)
+![Modes: new or familiar](https://img.shields.io/badge/modes-new_%7C_familiar-c9b6ff?labelColor=0b1020)
+![Runs in your browser](https://img.shields.io/badge/runs_in-your_browser-9ff0d0?labelColor=0b1020)
 
 [Two ways in](#two-ways-in) · [Projects](#projects) · [Further reading](#further-reading) · [Running it](#running-it)
 
